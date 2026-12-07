@@ -33,8 +33,8 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 **Get across:**
 - **Marketing:** days of waiting, and most send-backs are the same few mistakes.
 - **Compliance:** client names and embargoed figures never go to a model, and every check is on *your* record.
-- **Technology and Risk:** data and identity stay in AWS, Bedrock preferred, no single-model dependency.
-- **Finance:** cost per piece of content, by campaign.
+- **Technology and Risk:** AI only on providers they've approved (today, Bedrock), and proof of which one ran every check.
+- **Finance:** AI spend in their own books, by campaign, like any other cost.
 - The hard part is custody and accountability. The model should be the least-privileged participant in the system.
 
 **Ask:** "Did we get that right? Roughly how many drafts a month?" *Note the numbers for slide 12.*
@@ -77,7 +77,7 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 > "One check makes four calls into your API. First, your API cleans the draft, so your list of restricted names never leaves AWS. Then the model asks, through two tools, for the Workfront request and your approved-language rules, and your API strips restricted fields before answering. Finally, your API writes the record. The model only ever sees redacted text."
 
 **Get across:**
-- Model calls go through the **AI Gateway**, Bedrock preferred, with automatic fallback.
+- Model calls go through the **AI Gateway**, which enforces your provider policy: **Bedrock only**. Nothing is served outside it.
 - The model returns a **structured result** (verdict, rule ID, exact excerpt, rewrite), not prose. That's what makes one-click fixes and code checks possible.
 - *Technical, if useful:* 3 model steps per check, capped at 6. 8-second timeouts on every call into your API. Progress streams live to the browser.
 
@@ -95,26 +95,28 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 **Get across** *(look at each owner as you go)*:
 - **Marketing:** rule-cited flags and one-click rewrites, in the portal writers already use.
 - **Compliance:** your rules and your restricted registry, changeable without a software release, and your log.
-- **Technology and Risk:** Bedrock preferred, automatic failover, no AI keys stored anywhere.
-- **Finance:** a measured cost on every check, joined to campaign in your own database.
+- **Technology and Risk:** your AI policy, enforced. Bedrock only; a model outside policy is refused, and the record shows what ran. No AI keys stored.
+- **Finance:** AI spend in your books. Each check's cost is written to your audit log and joined to campaign in your database, so you report from your system, not a vendor dashboard.
 
 ---
 
 ### 7 · Why Vercel ⏱ 1:30
 
 **Say:**
-> "The fair question is: why not build this ourselves on Lambda and Bedrock? You could, and AWS stays your data plane either way. The difference is everything above it: model choice, failover, cost tracking, the agent plumbing and the writer experience become configuration and a few lines of code, instead of a platform you build and maintain."
+> "You have four real options: human review alone, which is today; keyword lists in your CMS; a generic AI writing assistant; or this pre-check. Only the last one catches nuance in seconds, against *your* live rules, without restricted data reaching a model, only on providers you've approved, with every check on *your* record. And on Vercel, each of those is configuration, not a project."
 
 **Get across:**
-- **Failover** is configuration (an ordered list), not code.
-- **Bedrock stays preferred.** With *your* Bedrock credentials (BYOK), tokens bill to your AWS account at **zero markup**.
-- **Cost** comes back on every request, with tags.
-- Your portal is **already on Vercel**, so this ships where writers already work.
+- **Keyword lists** only catch exact words, and the copied list drifts from the real rules.
+- **A generic AI assistant** catches nuance, but uses its own idea of "compliant", sends the draft as written, runs wherever the vendor decides, and keeps the record in the vendor's logs.
+- **What makes it configuration:** AI Gateway for the provider policy, cost and no stored AI keys; the AI SDK for the tool loop and typed output; Functions in the portal writers already use.
+- With *your* Bedrock credentials (BYOK), tokens bill to your AWS account at **zero markup**.
 
 **Say this exactly:**
 > "In the prototype, Bedrock runs on Vercel's keys. In the pilot we plug in yours, so it's your account and your commitment."
 
-**Trade-off: Bedrock *preferred* versus Bedrock *only*.** Preferred keeps failover. Bedrock-only keeps inference on AWS but disables provider failover. That's your call, and it's one line of configuration either way.
+**If the CTO asks "why not build it ourselves on AWS?":** you could, and your data stays in AWS either way. The question is who builds and runs the provider policy and its audit trail, the typed tool loop, cost written to your record, and the writer experience.
+
+**Trade-off: Bedrock *only* versus Bedrock *preferred*.** Only keeps every request on Bedrock; if Bedrock is fully down, the pre-check fails closed and drafts go to formal review as today. Preferred stays up by failing over to Anthropic, but leaves Bedrock to do it. That's your policy choice, and it's one setting.
 
 → "Now, what your Risk team will want to hear."
 
@@ -130,10 +132,12 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 - No database credentials on Vercel; unauthenticated calls get **401**.
 - Every check audited, **failed runs included**.
 - The model proposes, code decides: the verdict is recomputed, and it fails closed if your rules weren't loaded.
+- **Bedrock-only enforced by the gateway:** a model outside policy is refused and recorded.
 
 **Get across, hardened in the pilot:**
 - Shared token → short-lived identity federated into **your AWS IAM** (documented by Vercel, not yet tested here).
-- Your Bedrock credentials.
+- Your Bedrock credentials, with "Fallback to Vercel Keys" off so every request runs on your account.
+- Your provider policy pinned **team-wide** with the AI Gateway allowlist, so no application code can bypass it.
 - Smarter redaction **in your cloud**.
 - Insert-only audit log; fail closed if it can't be written.
 - SSO, rate limits and budgets.
@@ -204,19 +208,21 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 - The registry shows field names and **counts**, never the values.
 - The forge attempt gets **401**: the boundary held.
 
-#### Step 5 · Choice, failover, cost ⏱ 3:00
+#### Step 5 · Your AI policy, enforced and on the record ⏱ 3:00
 
 **Say:**
-> "Sonnet, via Amazon Bedrock, about two and a half cents a check. Now I switch to Haiku, no code change: same flags on this draft, twelve times cheaper. Now I take the primary model down. The gateway falls over to the next model automatically, still on Bedrock, and your record shows both attempts."
+> "This control is your policy: Bedrock only, enforced by the AI Gateway. Sonnet runs on Amazon Bedrock, about two and a half cents a check. Now someone asks for Gemini, which Google serves, not Bedrock." *(pick Gemini, run)* "The gateway refused it, and the check ran on your approved model on Bedrock instead. That refusal happened in the gateway, not in our screen. Enforced, not promised."
 
 **Get across:**
-- Fallback order is **configuration**, not code.
-- In the console: **AI spend by campaign**, computed in *your* database.
-- *Technical, if asked:* "model used" comes from Gateway routing, because the SDK echoes the requested model after a fallback. Cost is summed across all three steps.
+- Governance shows **Provider policy: Bedrock only · `only: [bedrock]` · hard filter**, Gemini struck through as **not on Bedrock · refused**, and *requested Gemini 3.5 Flash (refused: outside policy)*.
+- **Simulate primary model outage:** it falls back to Haiku, **still on Bedrock**. It never leaves your policy to stay up.
+- In the console: every audit row shows the model requested, the model served, the provider and the cost. **AI spend by campaign**, computed in *your* database.
+- *Technical, if asked:* "model served" comes from Gateway routing, because the SDK echoes the requested model after a fallback. Cost is summed across all three steps.
+- *Optional:* flip to **Bedrock preferred** to show the other side of the trade-off: Bedrock first, failover to Anthropic.
 
-**Trade-off (if asked):** the outage is simulated at the model level. A real provider outage is covered by provider failover.
+**Be precise:** the prototype applies the policy per request. In production it's pinned team-wide with the AI Gateway provider allowlist ($0.10 per 1,000 requests, Pro and Enterprise).
 
-*Switch **Simulate primary outage** back off.*
+*Switch **Simulate primary model outage** back off, and the policy back to **Bedrock only**.*
 
 ---
 
@@ -225,7 +231,7 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 ### 11 · What you just saw ⏱ 1:00
 
 **Say:**
-> "Let's go back to what you told us." *(tick each one)* "No restricted data reached the model. Vercel couldn't touch your database. Every check landed on your record. No single-model dependency. Cost by campaign. And writers went from fail to pass in two clicks."
+> "Let's go back to what you told us." *(tick each one)* "No restricted data reached the model. Vercel couldn't touch your database. Every check landed on your record. Only approved providers, provably: the gateway refused Gemini. AI spend in your books, by campaign. And writers went from fail to pass in two clicks."
 
 **Ask:** "Anything on your list we haven't shown?" If yes, make it a pilot success criterion.
 
@@ -251,7 +257,7 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 ### 13 · The pilot ⏱ 1:30
 
 **Say:**
-> "Four weeks, one team, one channel, in shadow mode: it runs alongside your formal review, so nothing in your control process changes. We stand the API up in your AWS, with identity federated into your IAM and your own Bedrock account."
+> "Four weeks, one team, one channel, in shadow mode: it runs alongside your formal review, so nothing in your control process changes. We stand the API up in your AWS, with identity federated into your IAM, your own Bedrock account, and your provider policy pinned team-wide."
 
 **Get across:**
 - **Success criteria, agreed up front:**
@@ -283,7 +289,7 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 ### 15 · The ask ⏱ 1:00
 
 **Say:**
-> "So our ask: a four-week pilot, on one channel, in shadow mode, against your AWS. You get faster approvals, consistent checks, cost by campaign, and Bedrock with failover. You keep your data, your registry, your record and your AWS spend. And you risk nothing in your control process."
+> "So our ask: a four-week pilot, on one channel, in shadow mode, against your AWS. You get faster approvals, consistent checks, AI spend in your books, and AI that only runs where you allow it. You keep your data, your registry, your record and your AWS spend. And you risk nothing in your control process."
 
 **Close:**
 > "What would you need to see to say yes to starting this week?"
@@ -299,6 +305,8 @@ Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script:
 - ~$250 per 10k checks on Sonnet.
 - Runs take 5–15 s, and the boundary adds ~0.25 s.
 - 16/16 Claude runs via Bedrock (on Vercel's keys).
+
+**If they say "only Bedrock is approved, so what's the fallback?":** fallback stays inside the policy, to the next approved model on Bedrock. If Bedrock is fully down, the pre-check fails closed, the failure is written to their audit log, and drafts go to formal review as today. They lose convenience, not compliance. In production: team-wide allowlist, their Bedrock BYOK with "Fallback to Vercel Keys" off ($0.20 per 1,000 requests), and if their ZDR enforcement is on, their BYOK key marked ZDR-compliant.
 
 **Say carefully:**
 - **AWS commitment** = only with *their* Bedrock credentials.

@@ -14,7 +14,7 @@ Full-length version: [SCRIPT.md](SCRIPT.md) · Clicks and objections: [BRIEFING.
 
 Thank you all for your time today. I want to start with a promise, because everything you'll see in the next half hour is evidence for it. We believe Northbridge can use AI to catch compliance problems **before** a draft reaches your review team, and do it **without a single restricted value leaving your AWS**.
 
-That second half of the sentence isn't small print. It's the principle we built the whole solution around. For a firm like yours, the question was never "can AI read a marketing draft?" Of course it can. The real question is "can AI read a draft **without creating a data, audit or dependency risk** we'd have to explain to our regulator?" That's the question we set out to answer.
+That second half of the sentence isn't small print. It's the principle we built the whole solution around. For a firm like yours, the question was never "can AI read a marketing draft?" Of course it can. The real question is "can AI read a draft **without creating a data, audit or provider risk** we'd have to explain to our regulator?" That's the question we set out to answer.
 
 We'll do this in three parts. First, I'll play back what we heard from your teams, what the current process is costing you, and how we'd approach it. Second, I'll show you a **working prototype, live**, not a set of slides. Third, we'll go through the economics using your own numbers, and how we'd prove this safely in your environment.
 
@@ -32,9 +32,9 @@ Before I show you anything, I want to make sure we heard you correctly. If we've
 
 **Compliance** told us two things that really come down to one principle. Client names and embargoed performance figures must never be sent to an AI model. And every check must be recorded on **your** systems, not sitting in a vendor's logs somewhere.
 
-**Technology and Risk** told us your data and your logins stay in AWS, that Bedrock is your preferred way to use AI models, and that you won't depend on a single model. If one AI provider has a bad day, your content shouldn't stop.
+**Technology and Risk** told us AI can only run on providers you've approved, and today that's Bedrock. And you have to be able to **prove** which one ran every check, not just say it was set up that way.
 
-**Finance** told us that if AI goes into production, they need to see what it costs, ideally piece by piece and campaign by campaign.
+**Finance** told us that AI spend has to show up **in your own books**, by campaign, like any other cost.
 
 What struck us is that only one of those four is really about the AI. The other three are about **control**: who can see what, who keeps the record, and who pays. So we designed a system where the AI has **the least access of anything in it**. Did we get that right?
 
@@ -80,7 +80,7 @@ Let me walk you through what happens when a writer clicks "check". It's worth go
 
 **Second, the AI asks your API for the Workfront request**, so it knows the channel and the audience. Before answering, your API removes any restricted fields, like the client's name. **Third, the AI asks for your approved-language rules** for that channel. They're read live from your library every time, and never copied anywhere else. **Fourth, once the AI has answered, your API writes the audit record**: which model ran, where it ran, what it cost, and what was hidden.
 
-So the AI **only ever sees the cleaned-up text**. Its requests go through the Vercel AI Gateway, which uses Amazon Bedrock by preference and can switch to a backup model automatically. And the AI doesn't send back an essay. It sends back a **structured answer**: pass or fail, and for each problem, the rule it breaks, the exact words and a suggested rewrite. That structure is what lets us double-check its answer with code and offer one-click fixes.
+So the AI **only ever sees the cleaned-up text**. Its requests go through the Vercel AI Gateway, which enforces **your provider policy: Bedrock only**. Bedrock is the approved provider, and nothing is served anywhere else. If a request asks for a model Bedrock doesn't offer, the gateway refuses it. And the AI doesn't send back an essay. It sends back a **structured answer**: pass or fail, and for each problem, the rule it breaks, the exact words and a suggested rewrite. That structure is what lets us double-check its answer with code and offer one-click fixes.
 
 We made two design choices here that are worth explaining. The first is **where the covering-up happens**. We could have done it in the portal, but that would mean sending your list of client names to Vercel, which is exactly the leak we're trying to avoid. We could have told the AI "please don't repeat client names", but that still **shows** it the names. Only covering them up inside your API guarantees the AI never sees them.
 
@@ -100,9 +100,9 @@ Every feature in this solution exists because one of you asked for it, so let me
 
 **Compliance** keeps full control. The rules live in your database. The list of restricted names is yours, and changes take effect straight away. And every check, including the ones that fail, is written by your own system into your audit log.
 
-**Technology and Risk** get resilience and AWS alignment. Bedrock is the preferred provider. If the main AI model fails, the system switches to a backup automatically. And there are no AI passwords stored anywhere in the application, because it signs in using short-lived credentials that expire on their own.
+**Technology and Risk** get **your AI policy, enforced**. Bedrock only, applied by the gateway on every request. If anyone asks for a model outside your policy, it's refused, and the record shows exactly what ran. If the main model is unavailable, the next approved model takes over, still on Bedrock. And there are no AI passwords stored anywhere in the application, because it signs in using short-lived credentials that expire on their own.
 
-**Finance** gets visibility. Every single check has a measured cost, not an estimate, and it's linked to the Workfront request and its campaign in your own database. So you can answer "what did AI cost on this campaign?" straight from your own records.
+**Finance** gets **AI spend in your books**. Every single check has a measured cost, not an estimate, and your own system writes it into your audit log, linked to the campaign in your database. So you can answer "what did AI cost on this campaign?" from your own records, not from a vendor's dashboard.
 
 *[Next slide]*
 
@@ -110,15 +110,17 @@ Every feature in this solution exists because one of you asked for it, so let me
 
 ### Slide 7 · Why Vercel
 
-You might fairly ask: why not build all of this ourselves on Lambda and Bedrock? You could. And either way, AWS stays your data platform. Nothing here moves out of AWS. The real question is who builds and maintains the layer **on top**, and what you get for free when that layer is Vercel.
+When your Compliance team asks "can we catch these problems earlier?", there are really three options on the table today. This slide puts ours next to them, and each row is one of your requirements.
 
-Think about what that layer involves. To **switch between AI models**, you'd normally write and maintain a separate connection for each provider, plus your own backup logic. With Vercel, it's one connection to many models, and the **backup order is just a setting**. To **track costs**, you'd normally build your own metering. With Vercel, **the cost comes back on every request**, labelled and ready to link to campaigns.
+The first option is **what you do today: human review only**. Your reviewers catch the subtle things, but days later. The second is **keyword lists in your content system**. They're quick, but they only match exact words, so "you can't lose" slips past a list that says "guaranteed". And the list is a copy of your rules that goes out of date the moment Compliance changes something. The third is **a general AI writing assistant**. It's clever, but it checks against **its own** idea of compliant, not your library. It sees the draft exactly as written, client names and all. The vendor decides where the AI runs. The record sits in the vendor's logs. And it's yet another tool for writers to open.
 
-The fiddly AI plumbing, like calling tools, checking the shape of answers and retrying, takes a few lines with Vercel's AI SDK, instead of something your team builds from scratch. Your portal is **already on Vercel**, so this appears where your writers already work, rather than in a new application you'd have to build, host and secure. And there's no AI password to store or rotate.
+Our pre-check is the only option that ticks **every row**. It catches the subtle things **in seconds**. It checks against **your** rules, read live through your API. Restricted information is covered up **inside your API** before any AI sees it. The AI only runs on **providers you've approved**: Bedrock only, enforced by the gateway. Every check lands on **your** record. And writers stay in the portal they already use.
+
+Why is that a **setting rather than a project**? Because each of those controls is something Vercel already provides. The AI Gateway gives you the provider policy, the cost of every request, and no AI password to store. The AI SDK handles the fiddly AI plumbing, like calling tools and checking the shape of answers, in a few lines. And it all runs inside the portal you already have on Vercel. If your team asks "couldn't we build this ourselves?", the honest answer is yes, and your data stays in AWS either way. The question is who builds and runs all of those pieces, and how quickly you'd have them.
 
 Now, let me be precise about Bedrock, because it matters for your AWS commitment. In today's prototype, every request does go through Amazon Bedrock, but it runs on **Vercel's own Bedrock account**, not yours. In the pilot, we plug in **your** Bedrock login. From then on, the usage is billed to **your AWS account**, with **no markup** on the AI costs, and it counts toward your AWS commitment. You can even tell the system **never** to fall back to Vercel's account, so every request stays on yours, for a small fee of about twenty cents per thousand requests.
 
-There's one decision we'd leave to you. We set Bedrock as **preferred**, not **only**. "Preferred" means that if Bedrock has a problem, the same AI model can be served from another provider, so your work doesn't stop. "Only" keeps everything on AWS, but you lose that safety net. It's a trade-off between **where** the AI runs and **how resilient** it is. Either way, it's one line of configuration.
+There's one trade-off you should know about. We set Bedrock as **the only** provider, not just the first choice, and the gateway enforces it. We tested it: when we asked for Google's Gemini, which Bedrock doesn't offer, the gateway **refused** it and ran the approved Claude model on Bedrock instead. The cost is that there's no switching to another provider. If Bedrock itself goes down, the pre-check **stops safely**, the failure is recorded, and drafts go to your reviewers exactly as they do today. You lose some convenience, **not compliance**. If you'd rather keep running during a Bedrock problem, "Bedrock preferred" is a single setting away. It's a choice between **where** the AI runs and **how resilient** it is, and it's your call. In production we'd lock your policy in at the account level, so no application could ever get around it.
 
 *[Next slide]*
 
@@ -128,9 +130,9 @@ There's one decision we'd leave to you. We set Bedrock as **preferred**, not **o
 
 I'd rather you hear the gaps from me today than find them in your security review. So here's what's already proven, and what we'd strengthen together in the pilot.
 
-**Here's what's proven today.** Restricted information is covered up inside your API before the AI sees anything. Vercel has no access to your database, and any call without the right key is **blocked**. Every check is recorded, **including the ones that fail**, because a record that only keeps the successes isn't much of a record. And the AI doesn't get the final word. Code double-checks every answer: if the AI mentions a rule that isn't in your library, it's removed; the pass or fail result is worked out from the problems it found, so it can't contradict itself; and if it never loaded your rules at all, the check **fails safely**.
+**Here's what's proven today.** Your AI policy holds: Bedrock only is enforced by the gateway, and a model outside it is refused and recorded. Restricted information is covered up inside your API before the AI sees anything. Vercel has no access to your database, and any call without the right key is **blocked**. Every check is recorded, **including the ones that fail**, because a record that only keeps the successes isn't much of a record. And the AI doesn't get the final word. Code double-checks every answer: if the AI mentions a rule that isn't in your library, it's removed; the pass or fail result is worked out from the problems it found, so it can't contradict itself; and if it never loaded your rules at all, the check **fails safely**.
 
-**Here's what we'd strengthen together in the pilot.** The prototype uses a shared password between the portal and your API. That's fine for a demo, but not for production. We'd replace it with **short-lived credentials** that your own AWS security system checks, so there's no long-lived password to manage. We'd connect your Bedrock account. We'd add smarter detection to catch reworded client names, running **in your cloud**. We'd lock the audit log so it can **only be added to**, never changed. And we'd add single sign-on, usage limits and spending budgets.
+**Here's what we'd strengthen together in the pilot.** The prototype uses a shared password between the portal and your API. That's fine for a demo, but not for production. We'd replace it with **short-lived credentials** that your own AWS security system checks, so there's no long-lived password to manage. We'd connect your Bedrock account and lock your AI policy in for the whole account. We'd add smarter detection to catch reworded client names, running **in your cloud**. We'd lock the audit log so it can **only be added to**, never changed. And we'd add single sign-on, usage limits and spending budgets.
 
 A word on the audit record itself. We store a **digital fingerprint** of the original draft, which proves exactly what was checked, together with the covered-up version the AI saw. We deliberately don't store the full original, so we never create a second copy of sensitive information.
 
@@ -146,7 +148,7 @@ And to answer a question you might be thinking: **restricted values never leave 
 
 ### Slide 9 · What you're about to see
 
-You're about to see five things, and each one answers one of the non-negotiables you gave us. First, a draft goes in and results come out, and you'll watch it cross into your API in real time. Second, a draft that fails gets fixed in a couple of clicks. Third, a draft that names a confidential client, and exactly what the AI received. Compliance, that's the one I'd ask you to watch most closely. Fourth, your side of the boundary. And fifth, switching AI models and then taking one offline.
+You're about to see five things, and each one answers one of the non-negotiables you gave us. First, a draft goes in and results come out, and you'll watch it cross into your API in real time. Second, a draft that fails gets fixed in a couple of clicks. Third, a draft that names a confidential client, and exactly what the AI received. Compliance, that's the one I'd ask you to watch most closely. Fourth, your side of the boundary. And fifth, I'll ask for an AI model **outside your policy**. The gateway refuses it, and the record shows what ran.
 
 *[Switch to the browser.]*
 
@@ -204,17 +206,19 @@ On the right is your restricted list, the one your Compliance team would own. No
 
 *[Click "forge a record".]* Now, this button pretends to be anyone on the internet trying to add a fake record to your audit log, without a key. It's **blocked**. The boundary held. And the tile at the top says it plainly: "Portal database access: **None**."
 
-#### Step 5 · Choice, failover and cost
+#### Step 5 · Your AI policy, enforced
 
-*[Back to the portal. Run 02 again, then scroll down to Governance.]*
+*[Back to the portal. Point at "Northbridge AI policy · enforced by AI Gateway", set to Bedrock only. Run 02 again, then scroll down to Governance.]*
 
-Let's look at the governance panel for this check. It ran on Claude Sonnet, through **Amazon Bedrock**, and cost about **two and a half cents**. You can see how long each step took, and almost all of it is the AI thinking, not the trips to your API. And there's the audit number, the same one you just saw in your console.
+Above the draft is **your AI policy**, and it's set to **Bedrock only**. Let's look at the governance panel for this check. Provider policy: Bedrock only, a hard rule. It ran on Claude Sonnet, through **Amazon Bedrock**, and cost about **two and a half cents**. Almost all the time is the AI thinking, not the trips to your API. And there's the audit number, the same one you just saw in your console.
 
-*[Switch to Haiku, then run.]* Now let me switch to a different AI model. There's no code change, I'm just picking another option. It found the same problems on this draft, for about **twelve times less**. That's a decision your business can make with real evidence.
+*[Pick Gemini 3.5 Flash. Point at "Outside policy · gateway will refuse", then run.]* Now the test your Risk team would want to see. I'm asking for Google's Gemini, which Bedrock doesn't offer. The tile already warns me it's outside policy, but I'll run it anyway. Look at the routing: Gemini was **refused**, "not on Bedrock", and the approved Claude model on Bedrock did the check instead. And that refusal happened **in the gateway**, not in our screen. Even if our code asked for the wrong thing, your policy holds. **Enforced, not promised.**
 
-*[Switch back to Sonnet, turn on "Simulate primary outage", then run.]* Now let me take the main AI model offline, as if it were having an outage. Look at the routing section. The system tried Sonnet, it failed, and it **switched to the backup automatically**, still on Bedrock. Your work didn't stop, and the record shows **both** attempts.
+*[Pick Sonnet, turn on "Simulate primary model outage", then run.]* Now let me take the main model offline, as if it were having an outage. The system moves to the next **approved** model, Claude Haiku, **still on Bedrock**, and the record shows **both** attempts.
 
-*[Turn the outage off. Open "AI spend by campaign" in the console.]* And finally, for Finance: here's **AI spend by campaign**. The cost of every check is linked to its campaign inside your own database, so Finance can see it without anyone logging into Vercel.
+*[Turn the outage off. Switch to the console.]* And here it is on **your** side: for each of those checks, the model that was asked for, the model that actually ran, where it ran, and what it cost. And for Finance, here's **AI spend by campaign**, worked out inside your own database. That's AI spend **in your books**, with nobody logging into Vercel.
+
+*[Optional, technical room: switch the policy to "Bedrock preferred" and run Gemini again. It runs, on Google. That's the trade-off in one click. Switch back to Bedrock only.]*
 
 *[Switch back to the deck.]*
 
@@ -228,7 +232,7 @@ Let's go back to what you told us at the start, and check it against what you've
 
 You said restricted data must never reach an AI model, and you saw the black bars. **Check.** You said Vercel must not touch your database, and you saw there's no database login and that unauthorised calls are blocked. **Check.** You said every check must be on your record, and you saw the audit number appear in your console. **Check.**
 
-You said no dependence on a single model, and you saw three models to choose from and an automatic switch when one failed. **Check.** You said cost must be visible by campaign, and you saw it in your own database. **Check.** And Marketing wanted writers to move faster, and you saw a draft go from fail to pass in two clicks. **Check.**
+You said AI can only run on approved providers, provably, and you saw the gateway refuse a model outside your policy and your audit record show what ran. **Check.** You said AI spend has to be in your own books, and you saw it by campaign in your own database. **Check.** And Marketing wanted writers to move faster, and you saw a draft go from fail to pass in two clicks. **Check.**
 
 Is there anything on your list that we haven't shown you today?
 
@@ -262,7 +266,7 @@ So here's what we're proposing. **Four weeks, one team, one channel.** We'd sugg
 
 It runs in **shadow mode**. That means it works alongside your formal review, not instead of it. Writers can use the pre-check, and your reviewers carry on exactly as they do today. Nothing in your current process changes, so there's **no risk to your controls**. The trade-off is that during the pilot we **measure** the time savings rather than actually banking them. For a regulated firm, we think that's the right order: evidence first, then reliance.
 
-This is also where we move from the prototype into your real environment. We set up the four connection points in **your** AWS, connect to your own security and login systems, plug in your Bedrock account, and put single sign-on in front of the portal.
+This is also where we move from the prototype into your real environment. We set up the four connection points in **your** AWS, connect to your own security and login systems, plug in your Bedrock account, lock your AI policy in for the whole account, and put single sign-on in front of the portal.
 
 We'd agree the success measures with you up front, so the decision at the end is based on evidence. We'd measure how many of your reviewers' send-backs the pre-check caught first; how many false alarms your writers are willing to accept; how long it takes to go from first draft to approval; the cost per approved piece; and **proof from the audit log that no restricted value ever reached the AI**.
 
@@ -292,7 +296,7 @@ The reason this plan can be so short is that the hardest questions, about data, 
 
 So here's our ask: **a four-week pilot**, on one channel, in shadow mode, running in your AWS.
 
-**You get** faster approvals, consistent checks, a clear cost for every piece of content by campaign, and Bedrock with automatic backup. **You keep** your data, your restricted list, your audit record and your AWS spend, and Vercel can't reach your database even if it wanted to. **You risk** nothing in your current process, because the pilot runs alongside your reviewers, not instead of them.
+**You get** faster approvals, consistent checks, AI spend in your books by campaign, and AI that only runs where you allow it. **You keep** your data, your restricted list, your audit record and your AWS spend, and Vercel can't reach your database even if it wanted to. **You risk** nothing in your current process, because the pilot runs alongside your reviewers, not instead of them.
 
 So let me ask you directly: **what would you need to see to say yes to starting this week?**
 
