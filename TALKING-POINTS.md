@@ -1,373 +1,316 @@
 # Talking points: story.html, slide by slide
 
-Bullet-point companion to the deck at **https://northbridge-portal-three.vercel.app/story.html**. Glance and speak in your own words.
+A middle ground between the full script and bare bullets. For each slide:
+- **Say** is a short passage to deliver as written, to open the slide with confidence.
+- **Get across** is the points to make in your own words.
+- **Trade-off** is the design decision to name, and its cost.
+- **→** is your transition line into the next slide.
 
-- Full paragraphs to read aloud: [SCRIPT.md](SCRIPT.md)
-- Clicks, timings and objection handling: [BRIEFING.md](BRIEFING.md)
-- Deep trade-off reference: [docs/TRADEOFFS.md](docs/TRADEOFFS.md)
+About **25 minutes** plus Q&A.
 
-**Each slide has:**
-- 🎯 **Land this:** the one sentence they must remember
-- 💬 **Cover:** the points to talk through
-- 📊 **Proof:** numbers or evidence to cite
-- ⚖️ **Trade-off:** the design decision to name, and its cost
-- ❓ **Expect:** the question likely to come up
-
-**Anchor line for the whole meeting:**
-> Vercel runs the AI experience. You keep custody of your data, entitlements and record, and that's how it's wired, not a promise.
+Deck: **https://northbridge-portal-three.vercel.app/story.html** · Full script: [SCRIPT.md](SCRIPT.md) · Clicks and objections: [BRIEFING.md](BRIEFING.md)
 
 ---
 
-## PART 1 · WHY
+## PART 1 · WHY (≈ 9 min)
 
-### 1 · Title
+### 1 · Title ⏱ 0:45
 
-🎯 Catch compliance issues before review, without a single restricted value leaving your AWS.
+**Say:**
+> "We believe Northbridge can put AI in front of its compliance process, catching the predictable problems before a draft reaches review, without a single restricted value leaving your AWS. That second half isn't a caveat; it's the principle the whole solution is built on. I'll show you why, show it working live, and finish by asking you for one thing: a four-week pilot."
 
-💬
-- The second half of that sentence is the design principle, not a caveat.
-- Agenda: why → see it live → economics and pilot.
-- Say the ask up front: a 4-week pilot.
-- Fictional data in the prototype; platform pricing is in the commercial proposal.
+**Get across:**
+- Three parts: why → see it live → economics and pilot.
+- The prototype uses fictional data; platform pricing is in the commercial proposal.
 
 ---
 
-### 2 · What we heard from you
+### 2 · What we heard from you ⏱ 2:00
 
-🎯 Four teams, four non-negotiables, and only one of them is about AI.
+**Say:**
+> "Before I show you anything, I want to check we heard you right. Four teams, four non-negotiables, and what struck us is that only one of them is about the AI itself."
 
-💬
-- **Marketing:** writers wait days; most send-backs are the same few mistakes.
-- **Compliance:** client names and embargoed figures never go to a model; every check is on *their* record.
-- **Technology and Risk:** data and identity stay in AWS; Bedrock preferred; no single-model dependency.
+**Get across:**
+- **Marketing:** days of waiting, and most send-backs are the same few mistakes.
+- **Compliance:** client names and embargoed figures never go to a model, and every check is on *your* record.
+- **Technology and Risk:** data and identity stay in AWS, Bedrock preferred, no single-model dependency.
 - **Finance:** cost per piece of content, by campaign.
-- The hard part is custody and accountability, not choosing a model. The model should be the least-privileged participant.
+- The hard part is custody and accountability. The model should be the least-privileged participant in the system.
 
-❓ *Ask them:* "Did we get that right? Roughly how many drafts a month? What's on the restricted list?" Note their numbers for slide 12.
-
----
-
-### 3 · The cost of standing still
-
-🎯 Your reviewers spend expert time on predictable mistakes.
-
-💬
-- The loop: draft → queue → bounced for something predictable → rewrite → wait again.
-- Typical bounces: "guaranteed returns", "risk-free", "the best fund", a missing risk warning, a missing past-performance line, a client named without consent.
-- Four costs: **speed** (days per loop), **expert time** (reviewers on the obvious), **consistency** (the same rule applied differently), **stalled AI plans** (and the risk of unsanctioned tools).
-- No numbers on this slide on purpose. Their numbers come after the demo.
-
-❓ *Ask:* "Which of these hurts most today?"
+**Ask:** "Did we get that right? Roughly how many drafts a month?" *Note the numbers for slide 12.*
 
 ---
 
-### 4 · Our approach
+### 3 · The cost of standing still ⏱ 1:00
 
-🎯 Vercel runs what changes fast; Northbridge keeps what it's accountable for.
+**Say:**
+> "Today a draft waits in the queue, comes back for something predictable, like 'guaranteed returns' or a missing risk warning, and goes round again. Each loop costs days, and it spends your reviewers' expert time on things software could catch in seconds."
 
-💬
-- **Vercel:** the portal, the orchestration, the AI, routing and model choice.
-- **Northbridge:** data, entitlements, the restricted registry, the regulatory record.
-- Three rules: browser → Vercel only; Vercel → your API only; **never** your database.
-- **Enforced, not promised:** the Vercel project holds no database credentials and has no database driver in its code.
+**Get across:**
+- Four costs: **speed**, **expert time**, **consistency** (the same rule applied differently), and **stalled AI plans**, with the risk that teams reach for unsanctioned tools.
+- No numbers here on purpose. We'll use *theirs* after the demo.
 
-📊 Portal secrets are just the API URL, the API token and the model settings. The database credentials live only on the API project.
-
-⚖️ **API in the middle versus direct database access:** costs an extra hop and a second service. Measured at about 2–6% of a check (tool hops 35–160 ms, redaction up to about 600 ms). Worth it because entitlements must run with the data.
-
-⚖️ **How strong "enforced" is:** in the prototype both projects sit in one Vercel team, so it's a configuration guarantee. In production the data lives in *their* AWS, in a private subnet, and Vercel never holds the keys, so it's enforced by ownership and network design.
-
-⚖️ **Why the stand-in API runs on Vercel:** so the boundary is real and clickable today. The cost is that it doesn't yet test cross-cloud networking or IAM, which is week 1 of the pilot.
-
-❓ "Couldn't someone just add the credentials?" → In the prototype, an admin could. In production, Vercel never has them.
+**Ask:** "Which of those hurts most today?"
 
 ---
 
-### 5 · How it works
+### 4 · Our approach ⏱ 1:30
 
-🎯 One check, four calls into your API, and the model only ever sees redacted text.
+**Say:**
+> "The idea fits on one line. Vercel runs the parts that change fast: the portal, the orchestration and the AI. You keep the parts you're accountable for: your data, your entitlements and your record. And that isn't a policy you have to trust. The Vercel project holds no database credentials at all. It can only reach your data by asking your API, and your API decides what leaves."
 
-💬
-- ① **Redact:** your API cleans the draft against your registry. The list itself never leaves.
-- ② **Context (tool):** the Workfront request comes back with restricted fields already stripped.
-- ③ **Rules (tool):** your approved-language rules are read live, never copied to Vercel.
-- ④ **Record:** your API writes the audit row (model, provider, cost, what was withheld).
-- Inference runs through the AI Gateway, Bedrock preferred, with automatic fallback.
+**Get across:**
+- Browser → Vercel only. Vercel → your API only. **Never** your database.
+- The portal's only secrets are the API address, the API token and the model settings. It doesn't even include a database driver.
 
-📊 3 model steps per check (2 tools plus structured output), capped at 6. About 7k input tokens. 8-second timeout on every call into your API. Progress streams live to the browser.
+**Trade-off:** An API in the middle costs an extra hop and a second service to run. We measured it at **2–6% of a check**, because the model is the other 90%+. Worth it, because entitlements must run where the data lives.
 
-⚖️ **Redact at the source**, not in the portal (that would ship the client list to Vercel) and not by a prompt instruction (the model would still *see* the data). Cost: an extra round trip, and **exact-term matching misses paraphrases**. That's the biggest gap; the fix is entity detection in their cloud.
+**Be precise:** in the prototype both projects sit in one Vercel team, so it's a configuration guarantee. In production the data is in *your* AWS account on a private network, and Vercel never has the keys.
 
-⚖️ **Restrictions are data, not code.** Compliance can change them without a release. Fields are removed outright (not blanked), and redaction is reported by category, never by value.
-
-⚖️ **Tool calling versus fetching everything up front:** 3 calls versus 1, so fetching up front would be cheaper here (roughly half, an *estimate*). We chose tools because they're extensible and they're the only path from the model to your data. Production: a hybrid, plus caching the rules.
-
-⚖️ **Structured output:** the UI, the code checks, the audit record and one-click fixes all depend on it. Cost: one extra step and less nuance.
-
-⚖️ **Streaming progress, not text:** writers need progress and a verdict. Cost: flags arrive together at the end (5–15 s).
+→ "Here's what that looks like for a single check."
 
 ---
 
-### 6 · What each team gets
+### 5 · How it works ⏱ 1:45
 
-🎯 Every capability maps to a need someone in this room raised.
+**Say:**
+> "One check makes four calls into your API. First, your API cleans the draft, so your list of restricted names never leaves AWS. Then the model asks, through two tools, for the Workfront request and your approved-language rules, and your API strips restricted fields before answering. Finally, your API writes the record. The model only ever sees redacted text."
 
-💬
-- **Marketing:** rule-cited flags, one-click rewrites, missing disclosures inserted word for word, in the portal they already use. *(Next.js, Functions, AI SDK)*
-- **Compliance:** your rules, your registry, your log. Change a rule or restricted term, effective on the next check, with no release.
-- **Technology and Risk:** Bedrock preferred, automatic failover, no AI keys stored. *(AI Gateway, OIDC)*
-- **Finance:** measured cost on every check, tagged by Workfront request and joined to campaign in your DB.
+**Get across:**
+- Model calls go through the **AI Gateway**, Bedrock preferred, with automatic fallback.
+- The model returns a **structured result** (verdict, rule ID, exact excerpt, rewrite), not prose. That's what makes one-click fixes and code checks possible.
+- *Technical, if useful:* 3 model steps per check, capped at 6. 8-second timeouts on every call into your API. Progress streams live to the browser.
 
----
+**Trade-off: redaction at the source.** Redacting in the portal would mean sending your client list to Vercel. A prompt instruction would still *show* the model the data. So it runs in your API. The cost: today it's exact-term matching, which **misses paraphrases**. That's the biggest gap, and the fix is entity detection running in your cloud.
 
-### 7 · Why Vercel
-
-🎯 AWS stays your data plane; Vercel adds the AI and experience layer on top.
-
-💬 Building it yourself on Lambda + Bedrock versus with Vercel:
-- **Model choice and failover:** per-provider integrations you maintain → one interface, fallback order as configuration.
-- **Bedrock and AWS spend:** Bedrock stays preferred; with **their own Bedrock credentials (BYOK)**, tokens bill to their AWS account at **zero markup**.
-- **Cost attribution:** build your own metering → cost returned on every request, plus tags.
-- **Agent plumbing:** hand-rolled loops and parsing → a few lines of AI SDK.
-- **Writer experience:** a new front end to build → the portal is already on Vercel.
-- **Secrets:** keys to store and rotate → identity tokens, no AI key anywhere.
-
-⚠️ **Say this accurately:** the prototype runs Bedrock on **Vercel's** keys. Their AWS commitment is used only once their credentials are plugged in, in the pilot.
-
-📊 Every Claude run was served by Bedrock (16/16, on Vercel's keys). Turning "Fallback to Vercel keys" off costs $0.20 per 1,000 requests.
-
-⚖️ **Bedrock *preferred* versus *only*:** preferred keeps failover. A Bedrock-only filter keeps inference on AWS but disables provider failover; in testing it also blocked a fallback to a non-Bedrock model. Placement versus resilience is **their call**, and either is one line of configuration.
-
-⚖️ **"Fallback to Vercel keys":** on means maximum availability, though some failed-over requests run on our keys. Off means strictly their account, with a fee.
-
-⚖️ **Fixed model list:** a shared service shouldn't accept any model name. All listed models are flagged zero retention and no training; free-tier models were rejected because they were flagged neither.
-
-⚖️ **Cost joined in their DB, not tagged by campaign:** the campaign isn't known until the first tool call. Joining on request ID in their DB gives Finance attribution from their own system of record.
-
-⚖️ **"Model used" read from Gateway routing:** after a fallback, the SDK still reports the *requested* model. Reading the routing record keeps the audit log correct.
-
-❓ "Why not build it ourselves?" → You could; AWS stays your data plane either way. The difference is what you'd build and maintain above it.
+**Trade-off: tools versus fetching everything up front.** Fetching up front would be one model call instead of three, so cheaper and faster (roughly half, an estimate). We chose tools because they're extensible and they're the only path from the model to your data. In production we'd combine both and cache the rules.
 
 ---
 
-### 8 · Built with your Risk team in the room
+### 6 · What each team gets ⏱ 1:00
 
-🎯 Here's what's proven, and what we harden together. You hear the gaps from us first.
+**Say:**
+> "Every capability here earns its place against something one of you told us."
 
-💬 **Proven today:**
-- Redaction inside your API before the model sees anything.
+**Get across** *(look at each owner as you go)*:
+- **Marketing:** rule-cited flags and one-click rewrites, in the portal writers already use.
+- **Compliance:** your rules and your restricted registry, changeable without a software release, and your log.
+- **Technology and Risk:** Bedrock preferred, automatic failover, no AI keys stored anywhere.
+- **Finance:** a measured cost on every check, joined to campaign in your own database.
+
+---
+
+### 7 · Why Vercel ⏱ 1:30
+
+**Say:**
+> "The fair question is: why not build this ourselves on Lambda and Bedrock? You could, and AWS stays your data plane either way. The difference is everything above it: model choice, failover, cost tracking, the agent plumbing and the writer experience become configuration and a few lines of code, instead of a platform you build and maintain."
+
+**Get across:**
+- **Failover** is configuration (an ordered list), not code.
+- **Bedrock stays preferred.** With *your* Bedrock credentials (BYOK), tokens bill to your AWS account at **zero markup**.
+- **Cost** comes back on every request, with tags.
+- Your portal is **already on Vercel**, so this ships where writers already work.
+
+**Say this exactly:**
+> "In the prototype, Bedrock runs on Vercel's keys. In the pilot we plug in yours, so it's your account and your commitment."
+
+**Trade-off: Bedrock *preferred* versus Bedrock *only*.** Preferred keeps failover. Bedrock-only keeps inference on AWS but disables provider failover. That's your call, and it's one line of configuration either way.
+
+→ "Now, what your Risk team will want to hear."
+
+---
+
+### 8 · Built with your Risk team in the room ⏱ 1:30
+
+**Say:**
+> "I'd rather you hear the gaps from me than find them in your security review. So here's what's proven today, and what we'd harden together in the pilot."
+
+**Get across, proven today:**
+- Redaction inside your API, before the model.
 - No database credentials on Vercel; unauthenticated calls get **401**.
-- Every check audited, **failed runs included** (recorded as error).
-- The model proposes, code decides; fails closed without your rules.
-- Automatic model fallback, Bedrock preferred.
+- Every check audited, **failed runs included**.
+- The model proposes, code decides: the verdict is recomputed, and it fails closed if your rules weren't loaded.
 
-💬 **Hardened in the pilot:**
-- Shared token → Vercel OIDC tokens federated into **your AWS IAM** (documented by Vercel, **not tested** here).
-- Your Bedrock credentials via BYOK.
-- Entity-detection redaction **in your cloud**.
-- Insert-only audit role; fail closed if the record can't be written.
-- SSO, rate limits, spend budgets.
+**Get across, hardened in the pilot:**
+- Shared token → short-lived identity federated into **your AWS IAM** (documented by Vercel, not yet tested here).
+- Your Bedrock credentials.
+- Smarter redaction **in your cloud**.
+- Insert-only audit log; fail closed if it can't be written.
+- SSO, rate limits and budgets.
 
-⚖️ **Code checks catch inconsistency, not omissions.** Unknown rule IDs are dropped, the verdict is recomputed and it fails closed, but a *missed* violation isn't caught. That's why it's a *pre*-check, and why the pilot measures the miss rate.
+**Trade-off:** the code checks catch *inconsistency*, not *omissions*. If the model misses something, code won't notice. That's why this is a pre-check, not a replacement for review.
 
-⚖️ **Audit design:** stores a fingerprint of the original draft plus the redacted text the model saw, not the full original (no second copy of restricted data). Gaps: append-only is enforced only by the API, not the DB, and an audit failure doesn't block the result (a demo choice).
+**Say this before they ask:**
+> "Restricted values never leave your AWS. The redacted draft does pass through Vercel to the model, so we only use zero-retention, no-training models, and with your Bedrock credentials the inference runs on your account."
 
-⚖️ **Open portal for the demo:** required by the brief. Bounded by a 4,000-character cap, the model list and the Gateway budget. Missing: rate limiting, which comes with SSO and firewall in the pilot. The console is public for the demo only.
-
-⚖️ **Network tiers (Vercel docs):** Static IPs (Pro and Enterprise) → AWS PrivateLink (Advanced Networking) → Secure Compute with VPC peering (Enterprise). The strongest isolation is Enterprise, so raise it in the commercial conversation.
-
-⚖️ **What leaves your AWS:** restricted values, **never**. The **redacted draft does** pass through Vercel to the model provider. Mitigations: zero-retention, no-training models; BYOK Bedrock; regional inference set to their residency policy.
-
-❓ "What does leave?" → Answer it before they ask. Say it plainly.
+**If networking comes up:** Static IPs (Pro and Enterprise), AWS PrivateLink, or Secure Compute with VPC peering (Enterprise). The strongest isolation is an Enterprise feature.
 
 ---
 
-### 9 · What you're about to see
+### 9 · What you're about to see ⏱ 0:30
 
-🎯 Each demo step answers one of your non-negotiables.
+**Say:**
+> "Five things, and each one answers one of your non-negotiables."
 
-💬
-1. A draft in, rule-cited results out, crossing your API live → **Marketing**
-2. "Guaranteed returns": fail → fixes → pass → **Marketing**
-3. A confidential client in the draft → **Compliance** *(the key moment)*
-4. Your side: audit feed, spend, a blocked call → **Compliance and Finance**
-5. Switch models, then take one down → **Technology and Risk**
+**Get across:** read the five bold lines only. Make sure Compliance knows step 3 is theirs.
+
+→ *Switch to the browser.*
 
 ---
 
-## PART 2 · SEE IT
+## PART 2 · SEE IT (≈ 11 min)
 
 ### 10 · Live demo
 
-🎯 It's real, it's live, and your boundary holds.
+**Open with:**
+> "This is a working prototype on public URLs. The portal is your writer's view, on Vercel. The console is your view, from inside your boundary. On the right is the live trace: blue is Vercel, orange is your cloud, and the dotted line is your boundary. Every time something crosses it, you'll see it."
 
-**Set-up**
-- Two views: the **portal** (writer, on Vercel) and the **console** (theirs, inside the boundary).
-- The trace: **blue** is Vercel, **orange** is their cloud, the **dotted line** is the boundary.
-- Narrate the trace during every run (5–15 s). No silence.
+*Narrate the trace during every run (5–15 s). Never wait in silence.*
 
-**Step 1 · Clean email**
-- Redact: nothing restricted → model → `getRequestContext` (email, retail) → `getApprovedLanguage` (7 rules: 6 global plus 1 email) → audit.
-- **Pass.** The model *fetched* their rules; it didn't guess.
+#### Step 1 · Clean email ⏱ 1:30
 
-**Step 2 · Guaranteed returns**
-- Several high-severity flags, each with a rule ID, the exact words and a drop-in rewrite.
-- Click a flag → it jumps to that phrase. Missing disclosures are inserted word for word.
-- Apply all → re-run → **pass**. "A rewrite in seconds, not a red light days later."
+**Say while it runs:**
+> "First, your API checks the draft for restricted content. It's clean. Now the model asks your API for the Workfront request, then for your seven email rules, and your API writes the record."
 
-**Step 3 · Confidential client** ★
-- First hop: **2 categories replaced** (client name, unreleased figure).
-- Tool hop: **2 fields stripped** from the Workfront record. Different mechanism, same rule.
-- **Model's view:** black bars. Exactly what the model received.
-- It still flags the confidentiality breach, without knowing who.
+**Land it:** **Pass.** The model didn't guess your rules; it read them from your library.
+
+#### Step 2 · Guaranteed returns ⏱ 2:00
+
+**Say:**
+> "Every flag cites your rule, quotes the exact words, and offers a compliant rewrite. Watch: I'll apply the fixes and re-run."
+
+**Get across:**
+- Click a flag, and the draft jumps to that phrase.
+- Missing disclosures are inserted word for word from your library.
+- **Fail → pass in two clicks.** "A rewrite in seconds, not a red light three days later."
+
+#### Step 3 · Confidential client ⏱ 2:30 ★ *slow down*
+
+**Say:**
+> "This newsletter names a confidential client and quotes an embargoed return. Before anything left your cloud, your API replaced both. When the model asked for the Workfront record, your API stripped two more fields. And this" *(open Model's view)* "is exactly what the model received. Those black bars are your client and your figure. It never saw them, and it still caught the breach."
+
+**Get across:**
+- There are two mechanisms: text-level and field-level redaction. Same rule, both driven by data in your database.
 - No one-click fix on redacted text, because the model never saw the words. A human edits.
-- *Technical:* terms are matched longest first, regardless of capitalisation, and reported by category and count. Fields are removed using the registry. Both happen in their API.
 
-❓ *Ask Compliance:* "Is that the level of control you'd need?"
+**Ask Compliance:** "Is that the level of control you'd need?"
 
-**Step 4 · Your side (console)**
-- Activity feed: verdict, model, **Amazon Bedrock**, items withheld, cost. Refreshes every 5 s.
-- Registry: field names and **counts only**, never values.
-- Forge an audit record with no token → **401**.
+#### Step 4 · Your side ⏱ 2:00
 
-**Step 5 · Choice, failover, cost**
-- Sonnet via Bedrock, **~$0.025** per check; the audit number matches the console.
-- Switch to Haiku: no code change, **same flags on this draft, ~12× cheaper**.
-- Simulate an outage → Sonnet ✗ → **Haiku on Bedrock** ✓, with both attempts recorded.
-- Console: **AI spend by campaign**, computed in their DB.
-- *Technical:* "model used" comes from Gateway routing; cost is summed across all 3 steps. The outage is model-level; a provider outage is also covered by provider failover.
+**Say:**
+> "This is your view. Every check I just ran: verdict, model, served by Amazon Bedrock, what was withheld, and what it cost. And this is anyone on the internet trying to forge a record in your audit log, without a token."
 
-⚖️ **Demo behaviours that were deliberate:**
-- Short excerpts make fixes safe, but produce more flags. Production would group them by rule.
-- The model is set to be as consistent as possible but isn't perfectly repeatable (a second pass once caught "leading").
-- Fixes are disabled on redacted flags.
-- The outage is simulated at the model level.
+**Get across:**
+- The registry shows field names and **counts**, never the values.
+- The forge attempt gets **401**: the boundary held.
 
-**Before you leave the demo:** switch **Simulate primary outage** back **off**.
+#### Step 5 · Choice, failover, cost ⏱ 3:00
 
----
+**Say:**
+> "Sonnet, via Amazon Bedrock, about two and a half cents a check. Now I switch to Haiku, no code change: same flags on this draft, twelve times cheaper. Now I take the primary model down. The gateway falls over to the next model automatically, still on Bedrock, and your record shows both attempts."
 
-## PART 3 · HOW WE GET THERE
+**Get across:**
+- Fallback order is **configuration**, not code.
+- In the console: **AI spend by campaign**, computed in *your* database.
+- *Technical, if asked:* "model used" comes from Gateway routing, because the SDK echoes the requested model after a fallback. Cost is summed across all three steps.
 
-### 11 · What you just saw
+**Trade-off (if asked):** the outage is simulated at the model level. A real provider outage is covered by provider failover.
 
-🎯 Every non-negotiable, demonstrated, not claimed.
-
-💬 Tick them off aloud:
-- Restricted data never reached the model → black bars ✓
-- Vercel can't touch the database → no credentials, 401 ✓
-- Every check on their record → audit # appeared in their console ✓
-- No single-model dependency → three models, automatic fallback ✓
-- Cost by campaign → computed in their DB ✓
-- Writers move faster → fail → pass in two clicks ✓
-
-❓ *Ask:* "Anything on your list we haven't shown?" → make it a pilot success criterion.
+*Switch **Simulate primary outage** back off.*
 
 ---
 
-### 12 · The economics
+## PART 3 · HOW WE GET THERE (≈ 7 min)
 
-🎯 Even with conservative inputs, AI cost is a rounding error against the reviewer time you get back.
+### 11 · What you just saw ⏱ 1:00
 
-💬
-- Replace the example inputs live with theirs: drafts per month, % sent back, hours per send-back, hourly cost.
-- How it works: drafts × % sent back × % caught → send-backs avoided → hours → value. AI cost = drafts × checks per draft × cost per check.
-- Example inputs: 400 drafts, 30%, 60%, 3 h, $85 → **72 send-backs avoided, 216 h, ~$18.4k value** against **~$20 AI cost** a month.
-- Only the AI cost is **measured**. "% caught" is the key assumption, and the pilot measures it. Don't claim it.
-- Excludes platform pricing and implementation effort (commercial proposal).
+**Say:**
+> "Let's go back to what you told us." *(tick each one)* "No restricted data reached the model. Vercel couldn't touch your database. Every check landed on your record. No single-model dependency. Cost by campaign. And writers went from fail to pass in two clicks."
 
-📊
-- Sonnet **~$0.025** per check (range $0.018–0.032).
-- Haiku **~$0.002**, about 12× cheaper.
-- Gemini Flash **~$0.049** on one run, about 2× Sonnet. Price per token doesn't predict cost per task.
-- 10k checks ≈ **$250** on Sonnet, **$21** on Haiku.
-- Haiku isn't faster (11.9 s vs 10.1 s average), because it writes longer answers.
-
-⚖️ **Sonnet as the default:** in a regulated setting the costly error is missing a subtle breach, not spending 2¢. One draft isn't evidence, so the pilot's evaluation set picks the default. Switching is a dropdown.
-
-⚖️ **Speed:** about 95–98% of the time is the model. The levers are fewer model calls, fetching context up front, and caching the rules, not the boundary.
+**Ask:** "Anything on your list we haven't shown?" If yes, make it a pilot success criterion.
 
 ---
 
-### 13 · The pilot
+### 12 · The economics ⏱ 2:00
 
-🎯 Four weeks, one team, one channel, shadow mode: zero risk to your control.
+**Say:**
+> "I haven't shown you an ROI number, because it would have been a guess about your business. So let's use yours."
 
-💬
-- **Scope:** one channel (e.g. investor email), one team. The API stood up in **their AWS**. IAM federation, their Bedrock via BYOK, SSO.
-- **Shadow mode:** runs alongside formal review, so nothing changes in their control process.
+**Get across:**
+- Type in their drafts per month, % sent back, hours per send-back and hourly cost.
+- **Only the AI cost is measured:** about **$0.025** per check on Sonnet, **$0.002** on Haiku.
+- "% caught first" is the key assumption. **Don't claim it**: "That's exactly what the pilot measures."
+- With the example inputs: about **$18k a month** of reviewer time against about **$20** of AI cost.
+
+**Trade-off:** we default to Sonnet, because in a regulated setting the costly mistake is missing a subtle breach, not spending two cents. The pilot's evaluation set decides, and switching is a dropdown.
+
+**If asked:** Haiku isn't faster (it writes longer answers), and Gemini Flash cost about 2× Sonnet on one run. Price per token doesn't predict cost per task, which is why we measure every run.
+
+---
+
+### 13 · The pilot ⏱ 1:30
+
+**Say:**
+> "Four weeks, one team, one channel, in shadow mode: it runs alongside your formal review, so nothing in your control process changes. We stand the API up in your AWS, with identity federated into your IAM and your own Bedrock account."
+
+**Get across:**
 - **Success criteria, agreed up front:**
   - share of send-backs flagged first
   - a false-flag rate writers will tolerate
   - time to approval
-  - AI cost per approved piece
-  - an audited zero restricted values in model inputs
-- **Northbridge brings:** a pilot team, an API owner in AWS, a Compliance rule owner, and 3–6 months of past review outcomes.
-- **Vercel brings:** solution engineering, the portal and AI layer, Gateway setup, and weekly readouts.
+  - cost per approved piece
+  - an audited zero restricted values reaching the model
+- **You bring:** a team, an API owner, a Compliance rule owner, and 3–6 months of past review outcomes.
+- **We bring:** engineering, the AI layer and weekly readouts.
 
-⚖️ **Shadow mode:** no control risk, but savings are measured *indirectly* (flags versus real send-backs), not realised. That's the right trade for a regulated firm: evidence before reliance.
-
-⚖️ **Small scope:** a decision in 4 weeks, at the cost of not proving every channel. Rollout is the *decision*, not an assumption.
-
-⚖️ **Human-review workflow deferred to phase 2:** valuable, but it would widen the pilot before the core is proven.
+**Trade-off:** shadow mode means savings are *measured*, not *realised*, during the pilot. That's evidence before reliance, the right order for a regulated firm.
 
 ---
 
-### 14 · Next steps
+### 14 · Next steps ⏱ 1:00
 
-🎯 A mutual plan with owners on both sides, ending in a go/no-go.
+**Say:**
+> "Here's a mutual plan to a decision in four weeks. It can be this short because the hard architecture questions were answered live today."
 
-💬
-- **This week:** Northbridge confirms the channel, team and owners. Vercel sends the API contract (4 endpoints) and the security architecture.
-- **Week 1:** security review with Risk, agree the criteria and baseline, stand up the API in their AWS, IAM federation and Bedrock BYOK.
-- **Weeks 2–3:** shadow mode live; weekly readouts on catches, false flags and cost.
-- **Week 4:** results against the criteria → go / no-go across channels.
-- It can be short because the hard architecture questions were answered live today.
-
----
-
-### 15 · The ask
-
-🎯 A 4-week pilot, one channel, shadow mode, against your AWS.
-
-💬
-- **You get:** faster approvals, consistent checks, cost by campaign, Bedrock with failover.
-- **You keep:** data, entitlements, registry, record, AWS spend.
-- **You risk:** nothing in your control process.
-
-❓ **Close:** "What would you need to see to say yes to starting this week?" Then stop talking. Restate their answer, assign an owner, agree a date.
+**Get across:**
+- **This week:** you confirm the channel and owners; we send the API contract and security architecture.
+- **Week 1:** security review and baseline, and the API in your AWS.
+- **Weeks 2–3:** shadow mode, with weekly readouts.
+- **Week 4:** results → go / no-go.
 
 ---
 
-## Quick reference
+### 15 · The ask ⏱ 1:00
 
-**Numbers**
+**Say:**
+> "So our ask: a four-week pilot, on one channel, in shadow mode, against your AWS. You get faster approvals, consistent checks, cost by campaign, and Bedrock with failover. You keep your data, your registry, your record and your AWS spend. And you risk nothing in your control process."
 
-| | |
-|---|---|
-| Cost per check | Sonnet ~$0.025 · Haiku ~$0.002 · Gemini Flash ~$0.049 (one run) |
-| 10k checks | ~$250 Sonnet · ~$21 Haiku |
-| Run time | 5–15 s; the boundary adds ~0.25 s (2–6%) |
-| Model calls per check | 3 (2 tools + structured output) |
-| Claude via Bedrock | 16/16 (on Vercel's keys; theirs via BYOK in the pilot) |
-| BYOK | Zero token markup; fallback to Vercel keys off = $0.20 per 1,000 requests |
-| Rules for a channel | 7 (6 global + 1 channel-specific) |
+**Close:**
+> "What would you need to see to say yes to starting this week?"
 
-**Say carefully**
+*Then stop talking. Restate their answer, assign an owner, agree a date.*
 
-| Topic | Say |
-|---|---|
-| AWS commitment | Only with **their** Bedrock credentials (BYOK). The prototype uses Vercel's keys. |
-| "Nothing leaves" | **Restricted values** never leave; the **redacted draft does** pass through Vercel to the model. |
-| OIDC → IAM | Documented by Vercel, **not tested** in this prototype. |
-| Fetching up front saves "about half" | An **estimate**. |
-| Bedrock-only + fallback | Blocks non-Bedrock fallbacks (seen in testing); Bedrock-to-Bedrock fallback is **untested**. |
-| % of issues caught | **Not claimed.** The pilot measures it. |
+---
 
-**Gaps to name before they do**
-- Exact-term redaction misses paraphrases.
-- Shared token in the prototype.
-- Code checks catch inconsistency, not omissions.
-- Audit log is append-only by API, not by database role.
-- No rate limiting on the open demo.
-- Strongest network isolation is an Enterprise feature.
+## Keep in your back pocket
+
+**Numbers:**
+- Sonnet ~$0.025 / Haiku ~$0.002 per check.
+- ~$250 per 10k checks on Sonnet.
+- Runs take 5–15 s, and the boundary adds ~0.25 s.
+- 16/16 Claude runs via Bedrock (on Vercel's keys).
+
+**Say carefully:**
+- **AWS commitment** = only with *their* Bedrock credentials.
+- **"Nothing leaves"** → *restricted values* never leave; the redacted draft does.
+- **OIDC → IAM** is documented but untested here.
+- **"Roughly half"** is an estimate.
+- **"% caught"** is not claimed.
+
+**Gaps to name first:**
+- exact-term redaction
+- shared token
+- code checks miss omissions
+- audit log append-only by API, not by the database
+- no rate limiting on the demo
+- the strongest network isolation is Enterprise
