@@ -90,3 +90,16 @@ also marked inline with `DECISION:` comments.
   unused by this code and left as provisioned. Worth pruning in a real project.
 - Bearer token rotated once during setup so a local, gitignored copy exists
   for direct curl verification of the API layer.
+
+## 11. Model access: paid credit over free tier
+- The AI Gateway free tier only covers a few niche models, which the gateway
+  catalogue flags as `zdr: none` / `no_training: none`. For a governance demo
+  at an asset manager that undercuts the story, so (owner's call) AI Gateway
+  credit was bought and the Claude/Gemini chain kept. All three are flagged
+  `zdr: all` / `no_training: all`. ~$0.03/run on Sonnet 5.5.
+
+## 12. Workflow stretch goal skipped
+- Core verified end to end on the public URL (all four examples, audit rows
+  written, zero restricted terms in stored redacted drafts). The human
+  accept/reject Workflow would double the surface area for a demo already
+  showing the boundary story. Listed in README as the natural next step.
