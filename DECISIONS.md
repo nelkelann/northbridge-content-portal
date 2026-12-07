@@ -179,3 +179,13 @@ also marked inline with `DECISION:` comments.
 - Economics slide is a live calculator: only AI cost per check is measured;
   every other input is labelled as an example for the customer to replace.
   No Northbridge figures are invented, and no Vercel platform prices are quoted.
+
+## 20. Trade-offs woven into the read-aloud script
+- SCRIPT.md now carries optional **[Design rationale]** paragraphs on slides
+  4, 5, 7, 8, 10, 12 and 13: what we chose, what we rejected, why, the cost, and
+  the production change, in customer-facing language.
+- Added an explicit "what does leave your AWS" answer: restricted values never
+  leave; the redacted draft does transit Vercel and the model provider
+  (mitigated by ZDR/no-training models, BYOK Bedrock, regional inference).
+- Estimates are labelled as estimates (e.g. prefetch "roughly half"); untested
+  behaviour is labelled (OIDC→IAM, Bedrock-only + fallback).
