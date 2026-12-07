@@ -170,3 +170,12 @@ also marked inline with `DECISION:` comments.
   credentials ($0.20 per 1,000 requests).
 - Fixed in README, DEMO, TRADEOFFS, code comment, deck and script. BYOK isn't
   configured in the prototype (it needs the customer's AWS credentials).
+
+## 19. Reframed as a sales pitch to Northbridge
+- Deck and script now speak *to* Northbridge (you / your) with a sales arc:
+  what we heard → cost of standing still → approach → why Vercel (vs building
+  on Lambda + Bedrock, fairly stated) → proof (live demo mapped to each
+  stakeholder) → economics → 4-week shadow-mode pilot → mutual plan → ask.
+- Economics slide is a live calculator: only AI cost per check is measured;
+  every other input is labelled as an example for the customer to replace.
+  No Northbridge figures are invented, and no Vercel platform prices are quoted.

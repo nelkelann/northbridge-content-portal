@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Northbridge Capital · Governed AI for the content supply chain</title>
+<title>Vercel × Northbridge Capital · AI compliance pre-check</title>
 <link rel="icon" href="/icon.svg" />
 <style>
   /* Self-contained deck: no external assets. Keys: ← → / Space, Home/End, F = fullscreen. */
@@ -84,7 +84,7 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .ic { width: 20px; height: 20px; flex: none; }
   ul.clean { list-style: none; padding: 0; margin: 10px 0 0; }
-  ul.clean li { display: flex; gap: 10px; padding: 6px 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  ul.clean li { display: block; padding: 6px 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
   .rule { margin-top: 30px; border: 1px solid rgb(255 255 255 / .18); border-radius: 18px; padding: 22px 26px;
     background: linear-gradient(90deg, rgb(57 135 229 / .12), rgb(217 89 38 / .10)); font-size: clamp(18px, 1.8vw, 24px); line-height: 1.45; }
   .rule b.v { color: #93c5fd; } .rule b.n { color: #fdba74; }
@@ -142,99 +142,113 @@
     body { overflow: visible; } .top, .progress, .nav, .hint { display: none; }
     .slide { display: block !important; position: static; page-break-after: always; overflow: visible; }
   }
+
+  /* sales additions */
+  .logo { background: #fff; color: #000; font-size: 13px; }
+  table.cmp td:nth-child(2) { color: var(--ink-3); }
+  table.cmp td:nth-child(3) { color: var(--ink); }
+  .calc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; margin-top: 26px; }
+  @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } }
+  .calc label { display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+  .calc label:has(select) { grid-template-columns: 1fr; }
+  .calc input, .calc select { background: rgb(0 0 0 / .4); border: 1px solid rgb(255 255 255 / .15); color: var(--ink); border-radius: 8px;
+    padding: 7px 10px; font: inherit; font-family: ui-monospace, Menlo, monospace; text-align: right; }
+  .calc select { text-align: left; font-family: inherit; }
+  .calc input:focus, .calc select:focus { outline: 2px solid rgb(56 189 248 / .6); outline-offset: 1px; }
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="logo">NB</div>
-  <div class="title">Northbridge Capital <span>Governed AI for the content supply chain</span></div>
+  <div class="logo">▲</div>
+  <div class="title">Vercel × Northbridge Capital <span>AI compliance pre-check · proposal</span></div>
   <nav class="parts" aria-label="Sections">
-    <button class="part" data-go="tell1">1 · Tell</button>
-    <button class="part" data-go="show">2 · Show</button>
-    <button class="part" data-go="tell2">3 · Tell</button>
+    <button class="part" data-go="tell1">1 · Why</button>
+    <button class="part" data-go="show">2 · See it</button>
+    <button class="part" data-go="tell2">3 · How we get there</button>
   </nav>
 </header>
 <div class="progress"><i id="bar"></i></div>
 
-<!-- ============================== TELL 1 ============================== -->
+<!-- ============================== TELL 1 · WHY ============================== -->
 
-<section class="slide" data-part="tell1" id="s-title">
-  <div class="wrap" style="padding-top:6vh">
-    <div class="kicker">Solution design · prototype walkthrough</div>
-    <h1 class="grad">Governed AI for Northbridge&rsquo;s<br/>content supply chain</h1>
-    <p class="lede">An AI compliance pre-check that runs on Vercel, while every piece of restricted data, every entitlement decision and every regulatory record stays inside Northbridge&rsquo;s cloud.</p>
-    <div class="grid g3" style="max-width:900px">
-      <div class="card"><div class="label">Part 1 · Tell</div><p style="color:var(--ink-2)">The customer, the problem, where Vercel fits, the trade-offs.</p></div>
-      <div class="card"><div class="label">Part 2 · Show</div><p style="color:var(--ink-2)">Live, on public URLs: four scenarios, failover, the customer&rsquo;s side.</p></div>
-      <div class="card"><div class="label">Part 3 · Tell</div><p style="color:var(--ink-2)">What we proved, the numbers, what I&rsquo;d change, the path to production.</p></div>
+<section class="slide" data-part="tell1">
+  <div class="wrap" style="padding-top:5vh">
+    <div class="kicker">Prepared for Northbridge Capital</div>
+    <h1 class="grad">Catch compliance issues before they reach review, without a single restricted value leaving your AWS.</h1>
+    <p class="lede">An AI pre-check for your content supply chain, running on the Vercel platform your portal already uses. Your data, your entitlements and your regulatory record stay exactly where they are.</p>
+    <div class="grid g3" style="max-width:920px">
+      <div class="card"><div class="label">1 · Why</div><p style="color:var(--ink-2)">What we heard, what it&rsquo;s costing you, and our approach.</p></div>
+      <div class="card"><div class="label">2 · See it</div><p style="color:var(--ink-2)">A working prototype, live, on your scenarios.</p></div>
+      <div class="card"><div class="label">3 · How we get there</div><p style="color:var(--ink-2)">The economics, a 4-week pilot, next steps.</p></div>
     </div>
-    <p class="foot">All customer names, figures and rules are fictional. Prototype, not legal or regulatory advice.</p>
+    <p class="foot">Prototype uses fictional Northbridge data. Platform pricing is covered in the commercial proposal.</p>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-customer">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker nb">The customer</div>
-    <h2>Northbridge Capital</h2>
-    <p class="lede">A large, regulated asset manager. Marketing produces thousands of fund communications a year (investor emails, social posts, landing pages, factsheets) through a content supply chain run on Adobe Workfront.</p>
+    <div class="kicker nb">What we heard from you</div>
+    <h2>Four teams, four non-negotiables</h2>
+    <p class="lede">Let&rsquo;s check we&rsquo;ve got this right before we show you anything.</p>
     <div class="grid g4">
-      <div class="card"><div class="label">Front end</div><div class="stat" style="font-size:22px">Content portal</div><p>Already hosted on Vercel. Writers start and track work here.</p></div>
-      <div class="card n"><div class="label">Systems of record</div><div class="stat" style="font-size:22px">AWS</div><p>Workfront data, entitlements, regulatory records, private APIs. Committed AWS spend.</p></div>
-      <div class="card"><div class="label">Control gate</div><div class="stat" style="font-size:22px">Formal review</div><p>Every financial promotion is reviewed by Compliance before release.</p></div>
-      <div class="card"><div class="label">Stakeholders</div><div class="stat" style="font-size:22px">4 teams</div><p>Marketing (speed), Compliance (control), Finance (cost), Risk (resilience).</p></div>
+      <div class="card"><div class="label">Marketing</div><p style="color:var(--ink-2);font-size:16px">&ldquo;Our writers wait days for review, and most send-backs are for the same few mistakes.&rdquo;</p></div>
+      <div class="card"><div class="label">Compliance</div><p style="color:var(--ink-2);font-size:16px">&ldquo;Client names and embargoed performance can&rsquo;t go to a model, and every check has to be on <i>our</i> record.&rdquo;</p></div>
+      <div class="card"><div class="label">Technology &amp; Risk</div><p style="color:var(--ink-2);font-size:16px">&ldquo;Our data and identity stay in AWS. We use Bedrock. No single-model dependency.&rdquo;</p></div>
+      <div class="card"><div class="label">Finance</div><p style="color:var(--ink-2);font-size:16px">&ldquo;If we roll out AI, we need to see what each piece of content costs, by campaign.&rdquo;</p></div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-problem">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker nb">The problem</div>
-    <h2>Review is the bottleneck, and the reasons are predictable</h2>
+    <div class="kicker nb">The cost of standing still</div>
+    <h2>Your reviewers are spending expert time on predictable mistakes</h2>
     <div class="grid g2">
       <div class="card">
-        <h3>Today</h3>
+        <h3>Today&rsquo;s loop</h3>
         <ul class="clean">
-          <li>✍️ Writer drafts in Workfront → queues for formal compliance review.</li>
-          <li>🔁 Most rejections are for the same few reasons: guaranteed-return language, unsubstantiated superlatives, missing risk warnings, naming clients without consent.</li>
-          <li>⏳ Each round trip costs days and reviewer time on issues a machine could catch.</li>
+          <li>✍️ A writer drafts against a Workfront request and submits it.</li>
+          <li>🧑‍⚖️ It waits in the formal compliance queue.</li>
+          <li>↩️ It comes back for something predictable: &ldquo;guaranteed returns&rdquo;, &ldquo;the best fund&rdquo;, a missing risk warning, a client named without consent.</li>
+          <li>🔁 Rewrite, resubmit, wait again. The campaign date slips.</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Why they haven&rsquo;t just &ldquo;added AI&rdquo;</h3>
+        <h3>What that costs you</h3>
         <ul class="clean">
-          <li>🔒 <span><b>Data can&rsquo;t leave.</b> Client names, mandates and embargoed performance (potential MNPI) must not reach a model or a vendor front end.</span></li>
-          <li>📜 <span><b>The record is theirs.</b> Every AI-assisted check must be auditable in Northbridge&rsquo;s own systems.</span></li>
-          <li>☁️ <span><b>AWS-committed.</b> They want to use Bedrock and keep data-placement decisions.</span></li>
-          <li>💷 <span><b>Finance</b> can&rsquo;t attribute AI cost; <b>Risk</b> wants no single-model dependency.</span></li>
+          <li>⏳ <span><b>Speed:</b> days per round trip on issues a machine could flag in seconds.</span></li>
+          <li>💷 <span><b>Expert time:</b> reviewers spend effort on the obvious, not the judgement calls.</span></li>
+          <li>⚖️ <span><b>Consistency:</b> the same rule applied differently across writers and channels.</span></li>
+          <li>🚫 <span><b>Stalled AI plans:</b> &ldquo;add AI&rdquo; has been blocked by data and audit concerns, rightly.</span></li>
         </ul>
       </div>
     </div>
-    <p class="lede" style="margin-top:24px"><b style="color:var(--ink)">Goal:</b> catch the predictable problems <i>before</i> formal review, without moving a single restricted value out of their cloud.</p>
+    <p class="lede" style="margin-top:22px">We&rsquo;ll put <b style="color:var(--ink)">your</b> numbers against this after the demo.</p>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-rule">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker">The design rule</div>
-    <h2>Split ownership along one line</h2>
+    <div class="kicker">Our approach</div>
+    <h2>Vercel runs the AI experience. You keep custody.</h2>
     <div class="rule">
-      <b class="v">Vercel owns</b> presentation, orchestration and the AI experience.<br/>
-      <b class="n">Northbridge owns</b> data, entitlements and regulatory records.
+      <b class="v">Vercel runs</b> the portal, the orchestration and the AI: the parts that change fast.<br/>
+      <b class="n">You keep</b> your data, your entitlements and your regulatory record: the parts you&rsquo;re accountable for.
     </div>
     <div class="grid g3">
-      <div class="card v"><h3>Browser → Vercel only</h3><p>The writer&rsquo;s browser never calls Northbridge systems or a model directly.</p></div>
-      <div class="card v"><h3>Vercel → API only</h3><p>The portal calls Northbridge&rsquo;s API layer over HTTPS with a token. Never their database.</p></div>
-      <div class="card n"><h3>Enforced by configuration</h3><p>The portal project has <b>no database credentials at all</b>. It couldn&rsquo;t break the rule if it tried.</p></div>
+      <div class="card v"><h3>Your browser talks to Vercel</h3><p>Writers use the portal they already have. No new tools, no direct calls to your systems or to a model.</p></div>
+      <div class="card v"><h3>Vercel talks to your API</h3><p>Over HTTPS, authenticated. <b>Never your database.</b> Your API decides what leaves.</p></div>
+      <div class="card n"><h3>Enforced, not promised</h3><p>The Vercel project holds <b>no database credentials</b>. It cannot reach your data except through your API.</p></div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-arch">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker">Where Vercel fits</div>
-    <h2>One pre-check, four hops across the boundary</h2>
-    <svg viewBox="0 0 1180 470" role="img" aria-label="Architecture: browser to Vercel portal; portal calls Northbridge API for redaction, request context, rules and audit; model calls go through AI Gateway to Bedrock" style="width:100%;margin-top:18px">
+    <div class="kicker">How it works</div>
+    <h2>One pre-check, four calls into your API</h2>
+    <svg viewBox="0 0 1180 470" role="img" aria-label="Architecture: browser to Vercel portal; portal calls your API for redaction, request context, rules and audit; model calls go through AI Gateway to Bedrock" style="width:100%;margin-top:18px">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
         <marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d95926"/></marker>
@@ -246,7 +260,7 @@
       <rect x="190" y="40" width="430" height="250" rx="16" fill="rgb(57 135 229 / .07)" stroke="rgb(57 135 229 / .45)"/>
       <text x="405" y="28" text-anchor="middle" fill="#93c5fd" font-size="12" letter-spacing="2">VERCEL</text>
       <rect x="760" y="40" width="420" height="250" rx="16" fill="rgb(217 89 38 / .07)" stroke="rgb(217 89 38 / .5)"/>
-      <text x="970" y="28" text-anchor="middle" fill="#fdba74" font-size="12" letter-spacing="2">NORTHBRIDGE CLOUD (AWS)</text>
+      <text x="970" y="28" text-anchor="middle" fill="#fdba74" font-size="12" letter-spacing="2">YOUR CLOUD (AWS)</text>
       <!-- boundary -->
       <line x1="690" y1="20" x2="690" y2="300" stroke="rgb(255 255 255 / .35)" stroke-dasharray="6 6"/>
       <text x="690" y="318" text-anchor="middle" fill="#94a3b8" font-size="11">boundary · HTTPS + bearer token</text>
@@ -262,11 +276,11 @@
       <text x="405" y="230" text-anchor="middle" fill="#94a3b8" font-size="11">tool-calling loop · zod structured output</text>
       <text x="405" y="248" text-anchor="middle" fill="#94a3b8" font-size="11">code guardrails · audit write</text>
       <rect x="785" y="70" width="370" height="80" rx="12" fill="#0f172a" stroke="rgb(217 89 38 / .7)"/>
-      <text x="970" y="100" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Northbridge API layer</text>
+      <text x="970" y="100" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Your API layer</text>
       <text x="970" y="120" text-anchor="middle" fill="#94a3b8" font-size="11">auth · redaction registry · audit writer</text>
       <text x="970" y="137" text-anchor="middle" fill="#64748b" font-size="10.5">(real design: API Gateway + Lambda)</text>
       <rect x="785" y="185" width="370" height="85" rx="12" fill="#0f172a" stroke="rgb(217 89 38 / .7)"/>
-      <text x="970" y="214" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Postgres (system of record)</text>
+      <text x="970" y="214" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Your system of record</text>
       <text x="970" y="234" text-anchor="middle" fill="#94a3b8" font-size="11">Workfront requests · rules library</text>
       <text x="970" y="251" text-anchor="middle" fill="#94a3b8" font-size="11">restricted registry · audit_log (incl. cost)</text>
       <!-- AI gateway -->
@@ -292,211 +306,216 @@
       <text x="690" y="392" text-anchor="middle" fill="#93c5fd" font-size="11.5">inference</text>
     </svg>
     <div class="grid g4" style="margin-top:8px">
-      <div class="card"><div class="label">① Redact</div><p>Draft is cleaned <b>inside</b> Northbridge&rsquo;s API. The restricted list never leaves.</p></div>
-      <div class="card"><div class="label">② Context (tool)</div><p>Workfront record returned with restricted fields already stripped.</p></div>
-      <div class="card"><div class="label">③ Rules (tool)</div><p>Approved-language rules read per request, never copied to Vercel.</p></div>
-      <div class="card"><div class="label">④ Audit</div><p>Their API writes the record: model, provider, cost, what was withheld.</p></div>
+      <div class="card"><div class="label">① Redact</div><p>Your API cleans the draft. Your list of restricted names never leaves AWS.</p></div>
+      <div class="card"><div class="label">② Context</div><p>The model asks for the Workfront request; your API strips restricted fields first.</p></div>
+      <div class="card"><div class="label">③ Rules</div><p>Your approved-language library is read live, never copied to Vercel.</p></div>
+      <div class="card"><div class="label">④ Record</div><p>Your API writes the audit row: model, provider, cost, what was withheld.</p></div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-vercel">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker">What Vercel brings</div>
-    <h2>Each product maps to a stakeholder need</h2>
-    <table>
-      <thead><tr><th style="width:24%">Vercel capability</th><th style="width:38%">What it does here</th><th>Who it serves</th></tr></thead>
+    <div class="kicker">What each team gets</div>
+    <h2>Value for every stakeholder in the room</h2>
+    <div class="grid g4">
+      <div class="card v"><div class="label">Marketing</div><h3 style="margin-top:8px">Fix it before you submit</h3><p>Rule-cited flags with one-click rewrites, in seconds, inside the portal writers already use.</p><p class="muted" style="font-size:12.5px">Next.js · Vercel Functions · AI SDK</p></div>
+      <div class="card n"><div class="label">Compliance</div><h3 style="margin-top:8px">Control stays yours</h3><p>Your rules, your restricted registry, your audit log. Change a rule or a term without a deploy.</p><p class="muted" style="font-size:12.5px">Your API · structured, auditable output</p></div>
+      <div class="card v"><div class="label">Technology &amp; Risk</div><h3 style="margin-top:8px">Bedrock, with failover</h3><p>Bedrock as the preferred provider, automatic fallback to other models, no AI keys to store.</p><p class="muted" style="font-size:12.5px">AI Gateway · OIDC · BYOK</p></div>
+      <div class="card v"><div class="label">Finance</div><h3 style="margin-top:8px">Cost on every check</h3><p>Measured cost per check, tagged by Workfront request and joined to campaign in your own database.</p><p class="muted" style="font-size:12.5px">AI Gateway cost metadata · tags</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1">
+  <div class="wrap">
+    <div class="kicker">Why Vercel</div>
+    <h2>AWS stays your data plane. Vercel adds the AI and experience layer.</h2>
+    <table class="cmp">
+      <thead><tr><th style="width:22%">You need</th><th style="width:39%">Building it yourself on Lambda + Bedrock</th><th>With Vercel</th></tr></thead>
       <tbody>
-        <tr><td>Next.js + Vercel Functions</td><td>Portal UI; streaming orchestration that shows every boundary hop live</td><td>Marketing: fast, clear feedback</td></tr>
-        <tr><td>AI SDK</td><td>Tool-calling loop over Northbridge&rsquo;s API; zod-validated structured output (flags, rewrites, verdict)</td><td>Compliance: rule-cited, machine-checkable results</td></tr>
-        <tr><td>AI Gateway: routing</td><td>Bedrock-first provider order; model fallback; switch models with a string</td><td>Risk: no single-model dependency · IT: keep the AWS commitment</td></tr>
-        <tr><td>AI Gateway: spend</td><td>Cost on every call, tagged by Workfront request, stored in their audit log</td><td>Finance: cost per check, per campaign</td></tr>
-        <tr><td>Vercel OIDC</td><td>Authenticates to AI Gateway with no stored API key</td><td>Security: no long-lived AI secret</td></tr>
-        <tr><td>Marketplace (Neon)</td><td>Stands in for their database; attached <b>only</b> to the customer-API project</td><td>Everyone: the boundary is configuration, not convention</td></tr>
+        <tr><td>Model choice &amp; failover</td><td>Provider-specific integration code; failover logic you write and maintain</td><td>One API to many models; fallback order is <b>configuration</b>. You&rsquo;ll see it switch live.</td></tr>
+        <tr><td>Bedrock &amp; your AWS spend</td><td>Direct Bedrock integration</td><td>Bedrock stays the preferred provider. Add your Bedrock credentials (BYOK) and tokens bill to <b>your AWS account at zero markup</b>.</td></tr>
+        <tr><td>Cost attribution</td><td>Build your own metering per call</td><td>Cost returned on every request, plus tags, ready to join to campaigns</td></tr>
+        <tr><td>Agent &amp; tool plumbing</td><td>Hand-rolled tool loops, output parsing, retries</td><td>AI SDK: tool calling and schema-validated output in a few lines</td></tr>
+        <tr><td>The writer experience</td><td>A new front end to build, host and secure</td><td>Your portal is already on Vercel. The pre-check ships where writers already work.</td></tr>
+        <tr><td>Secrets</td><td>Model API keys to store and rotate</td><td>OIDC to AI Gateway: <b>no AI key stored anywhere</b></td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-stays">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker nb">What stays with Northbridge</div>
-    <h2>Vercel augments. It doesn&rsquo;t take custody.</h2>
-    <div class="grid g3">
-      <div class="card n"><h3>Data &amp; entitlements</h3><p>Workfront records, the rules library, and the restricted-data registry (fields <i>and</i> terms). Redaction runs where the data lives.</p></div>
-      <div class="card n"><h3>The regulatory record</h3><p><code>audit_log</code> in their DB, written by their API: original-draft hash, what the model saw, model, provider, tokens, cost, attempts.</p></div>
-      <div class="card n"><h3>Cloud commitments</h3><p>Claude served through <b>Amazon Bedrock</b> first. Data-placement decisions and AWS spend stay intact.</p></div>
-    </div>
-    <p class="lede" style="margin-top:26px">The seam is <b style="color:var(--ink)">one authenticated HTTP contract</b>: four endpoints. Swapping the prototype API for the real AWS one is a URL and an auth change.</p>
-  </div>
-</section>
-
-<section class="slide" data-part="tell1" id="s-tradeoffs">
-  <div class="wrap">
-    <div class="kicker">Trade-offs I made</div>
-    <h2>Deliberate choices, and what each one costs</h2>
-    <div class="grid g3">
-      <div class="card to"><h3>🔀 Separate API, not direct DB</h3><dl class="row">
-        <dt>Instead of</dt><dd>Portal reads Postgres directly</dd>
-        <dt>Because</dt><dd>Entitlements and redaction must run with the data</dd>
-        <dt>Costs</dt><dd class="cost">An extra hop: ≈2–6% of run time</dd></dl></div>
-      <div class="card to"><h3>🧹 Redact at source</h3><dl class="row">
-        <dt>Instead of</dt><dd>Redacting in the portal, or a prompt instruction</dd>
-        <dt>Because</dt><dd>Portal-side means shipping the client list to Vercel; prompts still <i>show</i> the model the data</dd>
-        <dt>Costs</dt><dd class="cost">Literal matching misses paraphrases</dd></dl></div>
-      <div class="card to"><h3>🛠️ Tool calling, not prefetch</h3><dl class="row">
-        <dt>Instead of</dt><dd>Fetching context and rules before one model call</dd>
-        <dt>Because</dt><dd>Extensible; tools are the only path to customer data</dd>
-        <dt>Costs</dt><dd class="cost">3 model calls per run, not 1</dd></dl></div>
-      <div class="card to"><h3>🔑 Shared token (for now)</h3><dl class="row">
-        <dt>Instead of</dt><dd>OIDC federated into AWS IAM</dd>
-        <dt>Because</dt><dd>Proves an authenticated boundary in a prototype</dd>
-        <dt>Costs</dt><dd class="cost">A long-lived secret. First production change</dd></dl></div>
-      <div class="card to"><h3>☁️ Bedrock first, not Bedrock only</h3><dl class="row">
-        <dt>Instead of</dt><dd>Pinning to Bedrock</dd>
-        <dt>Because</dt><dd>Keeps AWS commitment <i>and</i> provider failover</dd>
-        <dt>Costs</dt><dd class="cost">Degraded Bedrock → Anthropic direct</dd></dl></div>
-      <div class="card to"><h3>🧠 Model proposes, code decides</h3><dl class="row">
-        <dt>Instead of</dt><dd>Trusting the model&rsquo;s verdict</dd>
-        <dt>Because</dt><dd>Verdict recomputed from severities; fails closed without rules</dd>
-        <dt>Costs</dt><dd class="cost">Catches inconsistency, not omissions</dd></dl></div>
+    <div class="kicker nb">Built with your Risk team in the room</div>
+    <h2>What&rsquo;s proven today, and what we harden together in the pilot</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>✅ Proven in the prototype</h3>
+        <ul class="clean">
+          <li>🔒 Restricted fields and terms removed <b>inside your API</b>, before the model</li>
+          <li>🗄️ No database credentials on the Vercel side; unauthenticated calls get 401</li>
+          <li>📜 Every check written to your audit log, failed runs included</li>
+          <li>🧠 The model proposes, code decides: verdicts recomputed, fails closed without your rules</li>
+          <li>🔁 Automatic model fallback; Bedrock as preferred provider</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🛠️ Hardened in the pilot, with you</h3>
+        <ul class="clean">
+          <li>🔑 Shared token → short-lived Vercel OIDC credentials federated into <b>your AWS IAM</b></li>
+          <li>☁️ Your Bedrock credentials via BYOK, so usage bills to your AWS account</li>
+          <li>🔍 Smarter redaction (entity detection) running <b>in your cloud</b>, to catch paraphrases</li>
+          <li>🧾 Insert-only audit role; fail closed if the record can&rsquo;t be written</li>
+          <li>🚦 SSO, rate limits and spend budgets</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell1" id="s-agenda">
+<section class="slide" data-part="tell1">
   <div class="wrap">
-    <div class="kicker">Up next · the demo</div>
-    <h2>What you&rsquo;re about to see, and what each part proves</h2>
+    <div class="kicker">What you&rsquo;re about to see</div>
+    <h2>Each part of the demo answers one of your non-negotiables</h2>
     <div class="beats">
-      <div class="beat"><div><b>Clean email passes</b> <span>— watch the live boundary trace</span></div><div class="proves">Tool calls into their API, typed result</div></div>
-      <div class="beat"><div><b>Guaranteed returns fail → one-click fixes → pass</b></div><div class="proves">Useful to writers, not just a red light</div></div>
-      <div class="beat"><div><b>A restricted client name in the draft</b> <span>— see what the model actually received</span></div><div class="proves">Restricted data never reaches the model</div></div>
-      <div class="beat"><div><b>Northbridge&rsquo;s side</b> <span>— audit feed, spend by campaign, 401 without a token</span></div><div class="proves">The boundary is real from their side</div></div>
-      <div class="beat"><div><b>Switch models, then simulate an outage</b></div><div class="proves">Flexibility, failover, cost visibility</div></div>
+      <div class="beat"><div><b>A draft goes in, rule-cited results come out</b> <span>— watch it cross into your API live</span></div><div class="proves">Marketing: fast, useful feedback</div></div>
+      <div class="beat"><div><b>&ldquo;Guaranteed returns&rdquo; fails → one-click fixes → passes</b></div><div class="proves">Marketing: fix before you submit</div></div>
+      <div class="beat"><div><b>A confidential client in the draft</b> <span>— see exactly what the model received</span></div><div class="proves">Compliance: data never reaches the model</div></div>
+      <div class="beat"><div><b>Your side of the boundary</b> <span>— audit feed, spend by campaign, a blocked call</span></div><div class="proves">Compliance &amp; Finance: your record</div></div>
+      <div class="beat"><div><b>Switch models, then take one down</b></div><div class="proves">Technology &amp; Risk: choice and failover</div></div>
     </div>
   </div>
 </section>
 
 <!-- ============================== SHOW ============================== -->
 
-<section class="slide" data-part="show" id="s-show">
+<section class="slide" data-part="show">
   <div class="wrap" style="padding-top:4vh">
-    <div class="kicker">Part 2 · Show</div>
+    <div class="kicker">2 · See it</div>
     <h1>Live demo</h1>
-    <p class="lede">Everything runs on public URLs, with no login. The portal is the writer&rsquo;s view on Vercel; the console is Northbridge&rsquo;s view of the same activity.</p>
+    <p class="lede">A working prototype on public URLs. The portal is your writer&rsquo;s view, on Vercel. The console is <b style="color:var(--ink)">your</b> view of the same activity, from inside your boundary.</p>
     <div class="launch">
-      <a class="btn v" href="https://northbridge-portal-three.vercel.app" target="_blank" rel="noreferrer">▶ Open the portal (Vercel)</a>
-      <a class="btn n" href="https://northbridge-api-lime.vercel.app" target="_blank" rel="noreferrer">⬢ Open Northbridge&rsquo;s console</a>
+      <a class="btn v" href="https://northbridge-portal-three.vercel.app" target="_blank" rel="noreferrer">▶ Writer&rsquo;s portal (Vercel)</a>
+      <a class="btn n" href="https://northbridge-api-lime.vercel.app" target="_blank" rel="noreferrer">⬢ Your console (your side)</a>
     </div>
     <div class="grid g4" style="margin-top:34px">
       <div class="card"><div class="label">01</div><p style="color:var(--ink-2)">Clean email → <b class="ok">pass</b></p></div>
-      <div class="card"><div class="label">02</div><p style="color:var(--ink-2)">Guarantees → <b style="color:var(--bad)">fail</b> → apply fixes → <b class="ok">pass</b></p></div>
-      <div class="card"><div class="label">04</div><p style="color:var(--ink-2)">Restricted client → <b>Model&rsquo;s view</b></p></div>
-      <div class="card"><div class="label">Console</div><p style="color:var(--ink-2)">Audit feed · spend · <b>401</b></p></div>
+      <div class="card"><div class="label">02</div><p style="color:var(--ink-2)">Guarantees → <b style="color:var(--bad)">fail</b> → fix → <b class="ok">pass</b></p></div>
+      <div class="card"><div class="label">04</div><p style="color:var(--ink-2)">Confidential client → <b>Model&rsquo;s view</b></p></div>
+      <div class="card"><div class="label">Your side</div><p style="color:var(--ink-2)">Audit · spend · <b>401</b> · then failover</p></div>
     </div>
-    <p class="foot">Then: model switch (Sonnet → Haiku) and “Simulate primary outage”. Press → when you&rsquo;re back.</p>
   </div>
 </section>
 
-<!-- ============================== TELL 2 ============================== -->
+<!-- ============================== TELL 2 · HOW WE GET THERE ============================== -->
 
-<section class="slide" data-part="tell2" id="s-proved">
+<section class="slide" data-part="tell2">
   <div class="wrap">
-    <div class="kicker">Part 3 · Tell</div>
-    <h2>What we just proved</h2>
+    <div class="kicker">What you just saw</div>
+    <h2>Every non-negotiable, demonstrated</h2>
     <table>
-      <thead><tr><th style="width:30%">Outcome</th><th style="width:46%">Evidence you saw</th><th>Status</th></tr></thead>
+      <thead><tr><th style="width:30%">You told us</th><th style="width:48%">What you saw</th><th></th></tr></thead>
       <tbody>
-        <tr><td>Restricted data never reaches the model</td><td>Black bars in <b>Model&rsquo;s view</b>; fields withheld in the trace</td><td class="ok">✓ Proven</td></tr>
-        <tr><td>Portal can&rsquo;t touch the database</td><td>No DB credentials on the portal; <b>401</b> without a token</td><td class="ok">✓ Proven</td></tr>
-        <tr><td>Every check is a regulatory record</td><td>Audit receipt # in the portal = live row in their console</td><td class="ok">✓ Proven</td></tr>
-        <tr><td>Model flexibility without code changes</td><td>Sonnet ↔ Haiku ↔ Gemini from a dropdown (Gemini served via Google Vertex)</td><td class="ok">✓ Proven</td></tr>
-        <tr><td>Resilience through failover</td><td>Simulated outage → Haiku served via Bedrock, attempt chain recorded</td><td class="ok">✓ Proven</td></tr>
-        <tr><td>Cost per check and per campaign</td><td>Cost tile per run; spend by campaign in <i>their</i> DB</td><td class="ok">✓ Proven</td></tr>
+        <tr><td>Restricted data can&rsquo;t reach a model</td><td>Black bars in the model&rsquo;s view; fields withheld by <i>your</i> API</td><td class="ok">✓</td></tr>
+        <tr><td>Vercel must not touch our database</td><td>No credentials on the Vercel side; a blocked call returns 401</td><td class="ok">✓</td></tr>
+        <tr><td>Every check on our record</td><td>The audit number in the portal appeared live in your console</td><td class="ok">✓</td></tr>
+        <tr><td>No single-model dependency</td><td>Three models from a dropdown; an outage fell back automatically</td><td class="ok">✓</td></tr>
+        <tr><td>Cost visible by campaign</td><td>Cost per check, joined to campaign in your own database</td><td class="ok">✓</td></tr>
+        <tr><td>Writers move faster</td><td>Fail → one-click fixes → pass, before formal review</td><td class="ok">✓</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section class="slide" data-part="tell2" id="s-numbers">
+<section class="slide" data-part="tell2">
   <div class="wrap">
-    <div class="kicker">By the numbers</div>
-    <h2>Measured on production</h2>
-    <div class="grid g4">
-      <div class="card"><div class="label">Claude runs via Bedrock</div><div class="stat">16 / 16</div><p>incl. 3 served after a simulated outage (fallback)</p></div>
-      <div class="card"><div class="label">Cost per check · Sonnet</div><div class="stat">$0.025</div><p>avg; range $0.018–0.032</p></div>
-      <div class="card"><div class="label">Cost per check · Haiku</div><div class="stat">$0.002</div><p>~12× cheaper; same 6 flags on scenario 2</p></div>
-      <div class="card"><div class="label">10k checks / month</div><div class="stat">~$250</div><p>Sonnet; ~$21 on Haiku, before caching</p></div>
-    </div>
-    <p class="lede" style="font-size:15px;margin-top:14px">Surprise worth knowing: <b style="color:var(--ink)">Gemini 3.5 Flash</b> on the same draft cost <b style="color:var(--ink)">$0.049</b> and took 19 s, twice Sonnet&rsquo;s cost. List price per token doesn&rsquo;t predict cost per task, which is why cost is measured on every run.</p>
-    <div class="grid g2" style="margin-top:18px">
+    <div class="kicker">The economics</div>
+    <h2>Let&rsquo;s put your numbers in</h2>
+    <div class="calc">
       <div class="card">
-        <h3>Where one run&rsquo;s time goes</h3>
-        <p>Representative run, 12.7 s end to end</p>
-        <div class="bar" role="img" aria-label="Model loop about 98 percent, Northbridge API hops about 2 percent">
-          <i style="width:98%;background:var(--vercel)"></i><i style="width:2%;background:var(--northbridge)"></i>
-        </div>
-        <div class="legend">
-          <span><i class="sw" style="background:var(--vercel)"></i> Model loop via AI Gateway · 12.4 s</span>
-          <span><i class="sw" style="background:var(--northbridge)"></i> Northbridge API hops · 0.24 s</span>
-        </div>
-        <p style="margin-top:12px">The boundary costs ≈2–6% across runs. Speed is a <b>model</b> question, not an architecture one.</p>
+        <div class="label">Your inputs <span class="muted" style="text-transform:none;letter-spacing:0">· example values, replace live</span></div>
+        <label>Drafts submitted per month<input type="number" id="c-drafts" value="400" min="0" /></label>
+        <label>% sent back for predictable issues<input type="number" id="c-back" value="30" min="0" max="100" /></label>
+        <label>Hours lost per send-back (writer + reviewer)<input type="number" id="c-hours" value="3" min="0" step="0.5" /></label>
+        <label>Loaded cost per hour ($)<input type="number" id="c-rate" value="85" min="0" /></label>
+        <label>% of those the pre-check catches first<input type="number" id="c-catch" value="60" min="0" max="100" /></label>
+        <label>Pre-checks per draft<input type="number" id="c-checks" value="2" min="0" step="0.5" /></label>
+        <label>Model
+          <select id="c-model"><option value="0.025">Claude Sonnet 5.5 · ~$0.025/check (measured)</option><option value="0.0021">Claude Haiku 5.5 · ~$0.002/check (measured)</option></select>
+        </label>
       </div>
-      <div class="card">
-        <h3>Average end-to-end time by model</h3>
-        <p>Cheaper isn&rsquo;t automatically faster</p>
-        <div class="hbar"><span>Claude Sonnet 5.5</span><span class="track"><i style="width:85%"></i></span><span class="val">10.1 s</span></div>
-        <div class="hbar"><span>Claude Haiku 5.5</span><span class="track"><i style="width:100%"></i></span><span class="val">11.9 s</span></div>
-        <p style="margin-top:12px">Haiku writes longer output here, so it costs 12× less but isn&rsquo;t quicker. The lever for speed is fewer model round trips (see next slide).</p>
+      <div>
+        <div class="grid g2" style="margin-top:0">
+          <div class="card"><div class="label">Send-backs avoided / month</div><div class="stat" id="o-avoided">–</div></div>
+          <div class="card"><div class="label">Hours back / month</div><div class="stat" id="o-hours">–</div></div>
+          <div class="card v"><div class="label">Value / month</div><div class="stat" id="o-value">–</div></div>
+          <div class="card"><div class="label">AI cost / month</div><div class="stat" id="o-cost">–</div><p id="o-ratio"></p></div>
+        </div>
+        <p class="foot" style="margin-top:14px">AI cost per check is measured on the prototype (AI Gateway cost metadata, production runs). Every other input is an example until you replace it. Excludes platform pricing (see the commercial proposal) and implementation effort.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell2" id="s-change">
+<section class="slide" data-part="tell2">
   <div class="wrap">
-    <div class="kicker">Trade-offs revisited</div>
-    <h2>What I&rsquo;d change before this touches real data</h2>
-    <div class="grid g2">
-      <div class="card to"><h3>1 · Replace the shared token</h3><p>Vercel OIDC tokens federated into AWS IAM: short-lived, scoped to this project and environment, no stored secret. Add private connectivity or static egress IPs.</p></div>
-      <div class="card to"><h3>2 · Fewer model round trips</h3><p>Prefetch the always-needed context and cache the rules library; keep tools for genuine choices. Expect roughly half the tokens and latency.</p></div>
-      <div class="card to"><h3>3 · Deeper redaction, same place</h3><p>Entity detection <i>inside</i> Northbridge&rsquo;s cloud to catch paraphrases, with the registry as the source of truth.</p></div>
-      <div class="card to"><h3>4 · Harden the record</h3><p>Insert-only DB role for <code>audit_log</code>, retention policy, and fail closed when the audit write fails.</p></div>
-      <div class="card to"><h3>5 · Abuse &amp; spend controls</h3><p>SSO on the portal, Firewall rate limits on the AI route, Gateway budgets per environment.</p></div>
-      <div class="card to"><h3>6 · Decide the model on evidence</h3><p>An eval set of historical approved and rejected drafts to measure recall per rule; Haiku may be enough at 12× lower cost.</p></div>
+    <div class="kicker">Proposal</div>
+    <h2>A 4-week pilot: one team, one channel, zero risk to your control</h2>
+    <div class="grid g3">
+      <div class="card">
+        <h3>Scope</h3>
+        <ul class="clean">
+          <li>📧 One channel (e.g. investor email), one writing team</li>
+          <li>👥 <b>Shadow mode:</b> runs alongside formal review, so nothing changes in your control process</li>
+          <li>🔌 The four-endpoint API stood up in <b>your AWS</b></li>
+          <li>🔑 OIDC → IAM federation, your Bedrock via BYOK, SSO</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Success criteria <span class="muted" style="font-weight:400">· set together</span></h3>
+        <ul class="clean">
+          <li>🎯 Share of reviewer send-backs the pre-check flagged first</li>
+          <li>✅ False-flag rate that writers will tolerate</li>
+          <li>⏱️ Time from first draft to approval</li>
+          <li>💷 Measured AI cost per approved piece</li>
+          <li>🛡️ Zero restricted values in model inputs (audited)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Who brings what</h3>
+        <ul class="clean">
+          <li><span class="pill"><i class="dot" style="background:var(--northbridge)"></i> Northbridge</span></li>
+          <li>Pilot team; API owner in AWS; Compliance rule owner; 3–6 months of past review outcomes</li>
+          <li><span class="pill"><i class="dot" style="background:var(--vercel)"></i> Vercel</span></li>
+          <li>Solution engineering, the portal &amp; AI layer, AI Gateway setup, weekly readouts</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell2" id="s-path">
+<section class="slide" data-part="tell2">
   <div class="wrap">
-    <div class="kicker">Path to production</div>
-    <h2>Three phases, smallest first</h2>
+    <div class="kicker">Next steps</div>
+    <h2>A mutual plan to a decision in four weeks</h2>
     <div class="card" style="margin-top:26px">
-      <div class="phase"><div class="when">Phase 1 · Pilot<small>~2–4 weeks</small></div><ul>
-        <li>Stand up the four-endpoint contract in Northbridge&rsquo;s AWS (API Gateway + Lambda + RDS)</li>
-        <li>OIDC → IAM federation; SSO on the portal; Firewall + Gateway budgets</li>
-        <li>One team, one channel (e.g. email), shadow mode next to formal review</li></ul></div>
-      <div class="phase"><div class="when">Phase 2 · Prove value<small>~1–2 months</small></div><ul>
-        <li>Eval set from pilot outcomes; pick the default model on recall and cost</li>
-        <li>Prompt caching + prefetch; entity-detection redaction in their cloud</li>
-        <li>“Send to formal review” as a durable Vercel Workflow with human approve or reject</li></ul></div>
-      <div class="phase"><div class="when">Phase 3 · Scale<small>ongoing</small></div><ul>
-        <li>All channels; Finance reporting from audit_log and Gateway tags</li>
-        <li>Rules and restrictions owned by Compliance as data, with no deploys needed</li></ul></div>
+      <div class="phase"><div class="when">This week</div><ul><li><b>Northbridge:</b> confirm pilot channel and team; nominate API and Compliance owners</li><li><b>Vercel:</b> share the API contract and the security architecture for your Risk review</li></ul></div>
+      <div class="phase"><div class="when">Week 1</div><ul><li>Security review with your Risk team; agree success criteria and baseline</li><li>Stand up the API in your AWS; configure IAM federation and Bedrock BYOK</li></ul></div>
+      <div class="phase"><div class="when">Weeks 2–3</div><ul><li>Shadow mode live for the pilot team; weekly readout on catches, false flags, cost</li></ul></div>
+      <div class="phase"><div class="when">Week 4</div><ul><li>Results against success criteria → go / no-go for rollout across channels</li></ul></div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-part="tell2" id="s-close">
-  <div class="wrap" style="padding-top:6vh">
-    <div class="kicker">In one line</div>
-    <h1 class="grad" style="max-width:1000px">Vercel took the parts that change fast. Northbridge kept the parts they&rsquo;re accountable for.</h1>
-    <div class="grid g3" style="max-width:1000px">
-      <div class="card v"><div class="label">Vercel</div><p style="color:var(--ink-2)">Experience · orchestration · model choice · routing · cost visibility</p></div>
-      <div class="card n"><div class="label">Northbridge</div><p style="color:var(--ink-2)">Data · entitlements · redaction · the regulatory record · AWS commitment</p></div>
-      <div class="card"><div class="label">Proposed next step</div><p style="color:var(--ink-2)">A 2–4 week pilot on one channel, in shadow mode, against their real AWS API.</p></div>
+<section class="slide" data-part="tell2">
+  <div class="wrap" style="padding-top:5vh">
+    <div class="kicker">Our ask</div>
+    <h1 class="grad" style="max-width:1050px">Let&rsquo;s run a 4-week pilot on one channel, in shadow mode, against your AWS.</h1>
+    <div class="grid g3" style="max-width:1050px">
+      <div class="card v"><div class="label">You get</div><p style="color:var(--ink-2)">Faster approvals, consistent rule checks, cost by campaign, and Bedrock with failover.</p></div>
+      <div class="card n"><div class="label">You keep</div><p style="color:var(--ink-2)">Your data, entitlements, restricted registry, regulatory record and AWS spend.</p></div>
+      <div class="card"><div class="label">You risk</div><p style="color:var(--ink-2)">Nothing in your control process. Shadow mode runs alongside formal review.</p></div>
     </div>
     <p class="lede" style="margin-top:30px">Questions?</p>
   </div>
@@ -520,6 +539,7 @@
     slides[i].scrollTop = 0;
   }
   document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, select")) return; // typing in the calculator shouldn't change slides
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
     if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
     if (e.key === "Home") show(0);
@@ -530,6 +550,23 @@
   document.getElementById("next").onclick = () => show(i + 1);
   parts.forEach((p) => (p.onclick = () => show(slides.findIndex((s) => s.dataset.part === p.dataset.go))));
   window.addEventListener("hashchange", () => { const n = (parseInt(location.hash.slice(1), 10) || 1) - 1; if (n !== i) show(n); });
+
+  // Value calculator. Only the per-check AI cost is measured; everything else is a customer input.
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
+  const money = (n) => (n >= 1000 ? `$${Math.round(n).toLocaleString()}` : n >= 10 ? `$${n.toFixed(0)}` : `$${n.toFixed(2)}`);
+  function calc() {
+    const drafts = num("c-drafts"), back = Math.min(num("c-back"), 100) / 100, hours = num("c-hours");
+    const rate = num("c-rate"), caught = Math.min(num("c-catch"), 100) / 100, checks = num("c-checks"), perCheck = parseFloat($("c-model").value);
+    const avoided = drafts * back * caught, hrs = avoided * hours, value = hrs * rate, cost = drafts * checks * perCheck;
+    $("o-avoided").textContent = Math.round(avoided).toLocaleString();
+    $("o-hours").textContent = Math.round(hrs).toLocaleString();
+    $("o-value").textContent = money(value);
+    $("o-cost").textContent = money(cost);
+    $("o-ratio").textContent = cost > 0 && value > 0 ? `AI cost ≈ ${((cost / value) * 100).toFixed(cost / value < 0.01 ? 2 : 1)}% of the value` : "";
+  }
+  document.querySelectorAll(".calc input, .calc select").forEach((el) => el.addEventListener("input", calc));
+  calc();
   show(i);
 </script>
 </body>
