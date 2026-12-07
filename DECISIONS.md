@@ -19,3 +19,15 @@ also marked inline with `DECISION:` comments.
 ## 3. Install scripts for `ai` left unapproved
 - pnpm 12 held back install scripts for `ai` (and its `skills` dependency).
   The SDK runs without them, so they stay off (smaller supply-chain surface).
+
+## 4. Restrictions live in data, enforced in the API layer
+- `restricted_fields` (column-level: client_name, unreleased_performance) and
+  `restricted_terms` (value-level: client names, embargoed figures) are tables
+  in the customer database, read by the API layer on every response.
+- Value-level terms matter because a writer can type a client name straight
+  into a draft. The portal therefore sends every draft through the API
+  layer's `/api/redact` before the model sees it. The restricted-terms list
+  itself never leaves the customer boundary.
+- The audit log stores a SHA-256 of the original draft plus the redacted text
+  the model actually saw, so the record proves what was checked without
+  copying restricted content into a second place.
