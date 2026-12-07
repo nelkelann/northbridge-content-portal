@@ -97,7 +97,7 @@ Each entry: **what I chose → the alternative → why → what it costs → whe
 ### D. AI Gateway and models
 
 **★ D1. Bedrock first, Anthropic as backup**
-- Why: Northbridge is an AWS shop. Bedrock-served inference can count against their AWS commitment, and the data-placement story stays on AWS. Verified: every run served by Bedrock.
+- Why: Northbridge is an AWS shop and wants inference on AWS. Verified: every Claude run was served by Bedrock. **Caveat:** the prototype uses Vercel's Bedrock keys (`credentialType: system` in Gateway metadata). For usage to bill to Northbridge's AWS account and count against their commitment, add their Bedrock credentials via AI Gateway BYOK (zero token markup). With "Fallback to Vercel Keys" off, nothing ever runs on Vercel's keys, at $0.20 per 1,000 requests.
 - Cost: `order` is a preference, so if Bedrock is degraded, requests go to Anthropic direct. If they need **Bedrock-only**, that's `only: ['bedrock']`, which then *disables* provider failover. That's a real tension to name: placement vs resilience.
 
 **D2. Fallback demo uses an unresolvable model ID**

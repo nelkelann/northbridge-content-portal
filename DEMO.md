@@ -27,7 +27,7 @@ They want AI to catch these *before* formal review, but three things block them:
 
 - **Data and entitlements:** Workfront request data, the approved-language rules library, and the restricted-data registry (field-level and term-level). Redaction runs *inside* their API, so restricted values never leave, not even to the portal.
 - **Regulatory record:** the `audit_log` lives in their database, written by their API, including model, provider, tokens, cost, tool calls and what was withheld.
-- **Cloud commitments:** Claude is served through **Amazon Bedrock** first (falls back to Anthropic direct), so inference can draw down their AWS commitment.
+- **Cloud commitments:** Claude is served through **Amazon Bedrock** first (falls back to Anthropic direct). With their own Bedrock credentials in AI Gateway BYOK, inference bills to their AWS account and can draw down their commitment. The prototype uses Vercel's Bedrock keys.
 - In the real design their API layer is API Gateway + Lambda in front of RDS in their AWS account. In this prototype it's a second Vercel project so the boundary is real and clickable.
 
 ### Outcomes to validate
@@ -108,7 +108,7 @@ Switch to the **API console** tab.
 
 Back to the portal. Load **02 Guaranteed returns** and scroll to Governance.
 
-1. **Bedrock:** "Model served: Claude Sonnet 5.5 via **Amazon Bedrock**." Provider order `bedrock → anthropic`. "Their AWS commitment keeps working; Anthropic direct is the backup."
+1. **Bedrock:** "Model served: Claude Sonnet 5.5 via **Amazon Bedrock**." Provider order `bedrock → anthropic`. "Add your own Bedrock credentials (BYOK) and this bills to your AWS account at zero token markup; Anthropic direct is the backup."
 2. **Switch model:** pick **Claude Haiku 5.5**, hit **Run**. Same flags in this case, about **$0.002 against $0.03**. "No code change, one gateway model string. The audit row records which model made the call."
 3. **Failover:** switch back to Sonnet, toggle **Simulate primary outage**, run again. Routing shows **~~claude-sonnet-5.5~~ → Claude Haiku 5.5 @ bedrock**, with a `fallback` badge. "The content pipeline didn't stop. The fallback order is gateway configuration, not application code."
 4. **Cost:** the **Cost of this check** tile, then back in the API console **AI spend by campaign**. "Every gateway call is tagged with the Workfront request. Finance gets cost per campaign from their own system of record, joined to Workfront data that never left their cloud."

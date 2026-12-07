@@ -79,8 +79,8 @@ export async function runPrecheck(requestId: string, draft: string, emit: Emit =
   // model-level failure, which is exactly what `providerOptions.gateway.models` fails over on.
   const primary = simulatedOutage ? `${requested}${OUTAGE_SUFFIX}` : requested;
   const fallbacks = [...new Set([MODEL, ...FALLBACK_MODELS, ...MODEL_IDS])].filter((m) => m !== requested);
-  // DECISION: prefer Amazon Bedrock for Claude. Northbridge is an AWS shop, so inference can count
-  // against their existing AWS commitment; the gateway falls back to Anthropic direct if Bedrock is unavailable.
+  // DECISION: prefer Amazon Bedrock for Claude (Northbridge is an AWS shop); fall back to Anthropic direct.
+  // Billing to Northbridge's own AWS account needs their Bedrock credentials in AI Gateway BYOK. This prototype uses Vercel's keys.
   const providerOrder = (opts.routeViaBedrock ?? true) ? ["bedrock", "anthropic"] : null;
   // DECISION: tag every gateway call with the Workfront request so spend is attributable in
   // AI Gateway reporting; the campaign join happens in Northbridge's DB via audit_log.request_id.

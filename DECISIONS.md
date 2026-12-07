@@ -159,3 +159,14 @@ also marked inline with `DECISION:` comments.
 - Tested Gemini 3.5 Flash on production before claiming "three models" on a
   slide: served via Google Vertex, same verdict, but $0.049 (2× Sonnet).
   Kept as a talking point: per-token price doesn't predict per-task cost.
+
+## 18. Correction: Bedrock routing ≠ AWS commitment by itself
+- Entry 15 said Bedrock-first routing lets inference "count against their AWS
+  commitment". Gateway metadata shows `credentialType: "system"`: the runs used
+  **Vercel's** Bedrock keys. That claim only holds with BYOK: Northbridge adds
+  its Bedrock credentials (`accessKeyId`/`secretAccessKey`/`region`, supported
+  per the BYOK docs) and AI Gateway bills tokens to their AWS account with no
+  markup. Turning off "Fallback to Vercel Keys" keeps every request on their
+  credentials ($0.20 per 1,000 requests).
+- Fixed in README, DEMO, TRADEOFFS, code comment, deck and script. BYOK isn't
+  configured in the prototype (it needs the customer's AWS credentials).
