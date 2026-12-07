@@ -1,5 +1,7 @@
 # Demo playbook: Northbridge compliance pre-check
 
+> This is the scenario one-pager (problem, Vercel's role, what stays, outcomes). **For the word-for-word presenter script use [BRIEFING.md](BRIEFING.md)**, and the slide deck at [/story.html](https://northbridge-portal-three.vercel.app/story.html).
+
 ## Scenario
 
 **Content supply chain portal on Vercel → governed AI compliance pre-check that never takes restricted data out of the customer's cloud**

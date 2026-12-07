@@ -148,3 +148,14 @@ also marked inline with `DECISION:` comments.
   drop-in replacements, so "Apply fix" can patch the draft safely. Side effect:
   more, smaller flags. Accepted; noted in README gaps. Verified that scenario 2
   goes fail → apply all fixes → pass on production.
+
+## 17. Tell → Show → Tell presentation kit
+- `apps/portal/public/story.html`: a self-contained HTML deck (no external
+  assets, keyboard nav, deep links `#n`, print-to-PDF works) served from the
+  portal so the story and the demo are one click apart. Every number on it was
+  measured on production (audit_log stats, per-run gateway cost).
+- `BRIEFING.md` became a prescriptive SAY / SHOW / CLICK script; the detailed
+  trade-off analysis moved to `docs/TRADEOFFS.md` for Q&A depth.
+- Tested Gemini 3.5 Flash on production before claiming "three models" on a
+  slide: served via Google Vertex, same verdict, but $0.049 (2× Sonnet).
+  Kept as a talking point: per-token price doesn't predict per-task cost.

@@ -2,7 +2,7 @@
 
 **Northbridge Capital's writers get an AI compliance pre-check on any draft before it reaches the formal review queue, and nothing restricted ever leaves Northbridge's cloud to get there.** The portal runs on Vercel and owns the experience and the AI orchestration. Workfront request data, the approved-language rules library and the audit trail stay behind Northbridge's own API layer, which authenticates every call and strips restricted fields and terms (client names, embargoed performance figures) *before* the response crosses the boundary. The model works with redacted data only, is served through **Amazon Bedrock** first via AI Gateway (so the AWS commitment keeps working), fails over to another model without app changes, and every run is written to Northbridge's audit log **with its cost**, so Finance can see AI spend per campaign from the customer's own system of record.
 
-> **Presenting this?** See **[BRIEFING.md](BRIEFING.md)** for what to explain and every trade-off, and **[DEMO.md](DEMO.md)**: the scenario framing, a timed 7-minute click-by-click script, outcomes to validate, recovery plays and likely Q&A.
+> **Presenting this?** Use the slide deck at **https://northbridge-portal-three.vercel.app/story.html** (Tell → Show → Tell), the word-for-word script in **[BRIEFING.md](BRIEFING.md)**, and the trade-off reference in **[docs/TRADEOFFS.md](docs/TRADEOFFS.md)**. [DEMO.md](DEMO.md) is the scenario one-pager.
 
 ## Live URLs
 
