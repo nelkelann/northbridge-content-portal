@@ -31,3 +31,13 @@ also marked inline with `DECISION:` comments.
 - The audit log stores a SHA-256 of the original draft plus the redacted text
   the model actually saw, so the record proves what was checked without
   copying restricted content into a second place.
+
+## 5. API layer surface kept to five endpoints
+- `GET /api/requests/:id` (redacted), `GET /api/rules?channel=`,
+  `POST /api/redact`, `POST|GET /api/audit`, `GET /api/health`.
+- Bearer token on everything except health. Static shared secret for the demo;
+  the production recommendation is in the README (short-lived federated
+  credentials / private connectivity).
+- Audit is append-only over HTTP; no update or delete route exists.
+- Redaction reports *that* a field or term category was withheld, never the
+  value, so the Governance panel can prove redaction without leaking.
