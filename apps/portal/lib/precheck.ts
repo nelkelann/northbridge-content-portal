@@ -111,18 +111,36 @@ export async function runPrecheck(requestId: string, draft: string) {
   };
 
   const t0 = performance.now();
-  const result = await generateText({
-    model: MODEL,
-    system: SYSTEM,
-    prompt: `Workfront request ID: ${requestId.toUpperCase()}\n\nDraft to review:\n"""\n${redacted.text}\n"""`,
-    tools,
-    output: Output.object({ schema: precheckSchema }),
-    // Two tool steps + one structured-output step, with headroom for a retry.
-    stopWhen: isStepCount(6),
-    temperature: 0,
-    // DECISION: model fallback is a one-line gateway option rather than app code.
-    providerOptions: { gateway: { models: FALLBACK_MODELS } },
-  });
+  let result;
+  try {
+    result = await generateText({
+      model: MODEL,
+      system: SYSTEM,
+      prompt: `Workfront request ID: ${requestId.toUpperCase()}\n\nDraft to review:\n"""\n${redacted.text}\n"""`,
+      tools,
+      output: Output.object({ schema: precheckSchema }),
+      // Two tool steps + one structured-output step, with headroom for a retry.
+      stopWhen: isStepCount(6),
+      temperature: 0,
+      // DECISION: model fallback is a one-line gateway option rather than app code.
+      providerOptions: { gateway: { models: FALLBACK_MODELS } },
+    });
+  } catch (err) {
+    // DECISION: failed runs are part of the regulatory record too. Best-effort 'error' audit row, then surface the original error.
+    await northbridge
+      .writeAudit({
+        requestId: requestId.toUpperCase(),
+        draftSha256,
+        redactedDraft: redacted.text,
+        verdict: "error",
+        modelRequested: MODEL,
+        latencyMs: Math.round(performance.now() - started),
+        toolCalls: toolCalls.map(({ name, input, ok, durationMs }) => ({ name, input, ok, durationMs })),
+        redactions,
+      })
+      .catch(() => {});
+    throw err;
+  }
   const modelLatencyMs = Math.round(performance.now() - t0);
 
   // 2. Deterministic guardrails over the model output. The model proposes; code enforces the contract.

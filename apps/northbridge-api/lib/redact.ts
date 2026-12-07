@@ -45,19 +45,22 @@ export async function redactText(text: string): Promise<{ text: string; redactio
   `) as RestrictedTerm[];
 
   let out = text;
-  const redactions: Redaction[] = [];
+  // Aggregate by category so "Halvorsen Pension Trust" and "Halvorsen" report as one client_name redaction.
+  const counts = new Map<string, { count: number; replacement: string }>();
   for (const t of terms) {
     const pattern = new RegExp(escapeRegExp(t.term), "gi");
     const matches = out.match(pattern);
     if (!matches) continue;
     out = out.replace(pattern, t.replacement);
-    redactions.push({
-      scope: "term",
-      target: t.category,
-      classification: t.category === "client_name" ? "confidential-client" : "mnpi",
-      reason: `${matches.length} occurrence(s) of a restricted ${t.category.replace("_", " ")} replaced with ${t.replacement}`,
-    });
+    const prev = counts.get(t.category);
+    counts.set(t.category, { count: (prev?.count ?? 0) + matches.length, replacement: t.replacement });
   }
+  const redactions: Redaction[] = [...counts].map(([category, { count, replacement }]) => ({
+    scope: "term",
+    target: category,
+    classification: category === "client_name" ? "confidential-client" : "mnpi",
+    reason: `${count} occurrence(s) of a restricted ${category.replace("_", " ")} replaced with ${replacement}`,
+  }));
   return { text: out, redactions };
 }
 
