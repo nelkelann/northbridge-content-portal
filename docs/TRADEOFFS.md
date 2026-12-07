@@ -82,8 +82,8 @@ Each entry: **what I chose → the alternative → why → what it costs → whe
 - Cost: noisier lists (e.g. four NB-PERF-001 flags for one draft).
 - Change it: group flags by rule in the UI while keeping per-phrase fixes.
 
-**C5. `temperature: 0`, still not deterministic**
-- Re-runs can differ (e.g. scenario 3's second pass caught "leading"). Treat it as a feature in the demo; for production, track flag stability on a fixed test set (an eval suite).
+**C5. `temperature: 0` is requested, but Bedrock ignores it**
+- The AI SDK logs that `temperature` isn't supported for Claude 5.5 on Bedrock, so the setting has no effect there. That's one reason re-runs can differ (e.g. scenario 3's second pass caught "leading"). Treat it as a feature in the demo; for production, track flag stability on a fixed test set (an eval suite).
 
 **C6. Non-streaming model output with NDJSON progress events, instead of token streaming**
 - Why: the user needs *pipeline* progress (which hop is running), not a typing effect; the output is one verdict object. NDJSON is trivial to produce, parse and debug with `curl`.
@@ -96,9 +96,11 @@ Each entry: **what I chose → the alternative → why → what it costs → whe
 
 ### D. AI Gateway and models
 
-**★ D1. Bedrock first, Anthropic as backup**
-- Why: Northbridge is an AWS shop and wants inference on AWS. Verified: every Claude run was served by Bedrock. **Caveat:** the prototype uses Vercel's Bedrock keys (`credentialType: system` in Gateway metadata). For usage to bill to Northbridge's AWS account and count against their commitment, add their Bedrock credentials via AI Gateway BYOK (zero token markup). With "Fallback to Vercel Keys" off, nothing ever runs on Vercel's keys, at $0.20 per 1,000 requests.
-- Cost: `order` is a preference, so if Bedrock is degraded, requests go to Anthropic direct. If they need **Bedrock-only**, that's `only: ['bedrock']`, which then *disables* provider failover. That's a real tension to name: placement vs resilience.
+**★ D1. Bedrock only by default (a policy the gateway enforces), "Bedrock preferred" as the opt-in**
+- Why: Northbridge only approves Bedrock, and has to prove what ran. `only: ['bedrock']` is a hard filter applied by AI Gateway, so a model outside policy is **refused by the gateway, not by our UI**. Fallbacks are limited to models Bedrock serves (Sonnet → Haiku). **Verified:** asking for Gemini (served by Google Vertex) under Bedrock only was refused and the approved Claude Sonnet on Bedrock served the check; with no approved fallback the gateway returns a 400; a simulated outage fell back to Haiku on Bedrock.
+- Cost: no cross-provider failover. If Bedrock is fully down, the pre-check fails closed, an `error` audit row is written, and drafts go to formal review as today: convenience lost, not compliance. "Bedrock preferred" (`order: ['bedrock','anthropic']`) trades placement for resilience, and it's one setting.
+- Billing caveat: the prototype uses Vercel's Bedrock keys (`credentialType: system` in Gateway metadata). For usage to bill to Northbridge's AWS account, add their Bedrock credentials via AI Gateway BYOK (zero token markup) and turn off "Fallback to Vercel Keys" ($0.20 per 1,000 requests). If they enforce ZDR, mark that BYOK key ZDR-compliant or requests fail.
+- Production: pin the rule team-wide with the AI Gateway provider allowlist ($0.10 per 1,000 requests, Pro/Enterprise) so application code can't bypass it; the prototype applies it per request.
 
 **D2. Fallback demo uses an unresolvable model ID**
 - Why: a safe, repeatable way to trigger model fallback live.
@@ -149,7 +151,7 @@ Each entry: **what I chose → the alternative → why → what it costs → whe
 
 **"Isn't the extra API hop a performance cost?"** Yes, about 5% of the run. The waterfall shows it. The model is the other 95%.
 
-**"Why should Vercel be in this picture at all if the data stays in AWS?"** Because the parts that change fastest are the experience, the AI orchestration and model choice. Vercel made those a dropdown and a config option (Bedrock, fallback, cost) instead of provider-specific code, while the customer kept everything they're accountable for.
+**"Why should Vercel be in this picture at all if the data stays in AWS?"** Because the controls Compliance and Risk need (approved providers only, typed and checked output, cost on the record, a writer UI in the portal they already run) become configuration on Vercel instead of a project, while the customer keeps everything they're accountable for.
 
 **"What stops the model leaking data it shouldn't see?"** It never receives it. Redaction runs before the model, in their API, and the Model's view proves it.
 
@@ -159,6 +161,8 @@ Each entry: **what I chose → the alternative → why → what it costs → whe
 
 **"How do you know which model made a decision six months from now?"** `audit_log` stores the requested model, the served model, the provider, every routing attempt and the Gateway generation IDs.
 
-**"Why not just use Bedrock directly?"** You could. AI Gateway adds one API across providers, failover across providers *and* models, per-request cost and tags, and OIDC auth, and Bedrock remains the preferred provider underneath. That's the "augment, don't replace" point.
+**"Why not just use Bedrock directly?"** You could. What AI Gateway adds is the policy layer around it: an enforced provider rule (Bedrock only, refusals recorded), approved fallbacks, cost and tags on every call, routing metadata that proves what ran, and OIDC auth with no stored AI key. Bedrock still does the inference.
+
+**"Only Bedrock is approved. What's the fallback?"** Another Claude model on Bedrock (Sonnet → Haiku, verified). If Bedrock itself is down, the pre-check fails closed, writes an `error` audit row, and drafts go to formal review as they do today. Losing the pre-check costs convenience, not compliance.
 
 **"What would you do differently with more time?"** Prefetch the always-needed context and cache the rules (C1), build the eval set (eval set), then the human-review Workflow (human-review Workflow).

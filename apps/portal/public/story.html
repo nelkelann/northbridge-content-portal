@@ -145,8 +145,11 @@
 
   /* sales additions */
   .logo { background: #fff; color: #000; font-size: 13px; }
-  table.cmp td:nth-child(2) { color: var(--ink-3); }
-  table.cmp td:nth-child(3) { color: var(--ink); }
+  table.cmp td:not(:first-child) { color: var(--ink-3); font-size: 14px; }
+  table.cmp td:last-child { color: var(--ink); }
+  table.cmp td.ok { color: var(--good); font-weight: 600; }
+  table.cmp td:last-child.ok { color: var(--ink); }
+  table.cmp th:last-child { color: var(--vercel); }
   .calc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; margin-top: 26px; }
   @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } }
   .calc label { display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
@@ -194,8 +197,8 @@
     <div class="grid g4">
       <div class="card"><div class="label">Marketing</div><p style="color:var(--ink-2);font-size:16px">&ldquo;Our writers wait days for review, and most send-backs are for the same few mistakes.&rdquo;</p></div>
       <div class="card"><div class="label">Compliance</div><p style="color:var(--ink-2);font-size:16px">&ldquo;Client names and embargoed performance can&rsquo;t go to a model, and every check has to be on <i>our</i> record.&rdquo;</p></div>
-      <div class="card"><div class="label">Technology &amp; Risk</div><p style="color:var(--ink-2);font-size:16px">&ldquo;Our data and identity stay in AWS. We use Bedrock. No single-model dependency.&rdquo;</p></div>
-      <div class="card"><div class="label">Finance</div><p style="color:var(--ink-2);font-size:16px">&ldquo;If we roll out AI, we need to see what each piece of content costs, by campaign.&rdquo;</p></div>
+      <div class="card"><div class="label">Technology &amp; Risk</div><p style="color:var(--ink-2);font-size:16px">&ldquo;AI can only run on providers we&rsquo;ve approved, and today that&rsquo;s Bedrock. We have to prove which one ran every check.&rdquo;</p></div>
+      <div class="card"><div class="label">Finance</div><p style="color:var(--ink-2);font-size:16px">&ldquo;AI spend has to show up in our own books, by campaign, like any other cost.&rdquo;</p></div>
     </div>
   </div>
 </section>
@@ -248,7 +251,7 @@
   <div class="wrap">
     <div class="kicker">How it works</div>
     <h2>One pre-check, four calls into your API</h2>
-    <svg viewBox="0 0 1180 470" role="img" aria-label="Architecture: browser to Vercel portal; portal calls your API for redaction, request context, rules and audit; model calls go through AI Gateway to Bedrock" style="width:100%;margin-top:18px">
+    <svg viewBox="0 0 1180 470" role="img" aria-label="Architecture: browser to Vercel portal; portal calls your API for redaction, request context, rules and audit; model calls go through AI Gateway, restricted to Bedrock by your policy" style="width:100%;margin-top:18px">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
         <marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d95926"/></marker>
@@ -286,11 +289,11 @@
       <!-- AI gateway -->
       <rect x="215" y="360" width="380" height="80" rx="12" fill="#0f172a" stroke="rgb(57 135 229 / .6)"/>
       <text x="405" y="390" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Vercel AI Gateway</text>
-      <text x="405" y="410" text-anchor="middle" fill="#94a3b8" font-size="11">OIDC · model fallback · cost + tags</text>
-      <text x="405" y="427" text-anchor="middle" fill="#94a3b8" font-size="11">provider order: bedrock → anthropic</text>
+      <text x="405" y="410" text-anchor="middle" fill="#94a3b8" font-size="11">your provider policy: Bedrock only (enforced)</text>
+      <text x="405" y="427" text-anchor="middle" fill="#94a3b8" font-size="11">OIDC · approved fallbacks · cost on every call</text>
       <rect x="785" y="360" width="370" height="80" rx="12" fill="#0f172a" stroke="rgb(217 89 38 / .7)"/>
-      <text x="970" y="392" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Amazon Bedrock (preferred)</text>
-      <text x="970" y="412" text-anchor="middle" fill="#94a3b8" font-size="11">Anthropic / Google as fallback</text>
+      <text x="970" y="392" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Amazon Bedrock (approved)</text>
+      <text x="970" y="412" text-anchor="middle" fill="#94a3b8" font-size="11">nothing is served outside your policy</text>
       <!-- arrows -->
       <path d="M130 165 L213 112" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
       <path d="M305 150 L305 178" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
@@ -321,8 +324,8 @@
     <div class="grid g4">
       <div class="card v"><div class="label">Marketing</div><h3 style="margin-top:8px">Fix it before you submit</h3><p>Rule-cited flags with one-click rewrites, in seconds, inside the portal writers already use.</p><p class="muted" style="font-size:12.5px">Next.js · Vercel Functions · AI SDK</p></div>
       <div class="card n"><div class="label">Compliance</div><h3 style="margin-top:8px">Control stays yours</h3><p>Your rules, your restricted registry, your audit log. Change a rule or a term without a deploy.</p><p class="muted" style="font-size:12.5px">Your API · structured, auditable output</p></div>
-      <div class="card v"><div class="label">Technology &amp; Risk</div><h3 style="margin-top:8px">Bedrock, with failover</h3><p>Bedrock as the preferred provider, automatic fallback to other models, no AI keys to store.</p><p class="muted" style="font-size:12.5px">AI Gateway · OIDC · BYOK</p></div>
-      <div class="card v"><div class="label">Finance</div><h3 style="margin-top:8px">Cost on every check</h3><p>Measured cost per check, tagged by Workfront request and joined to campaign in your own database.</p><p class="muted" style="font-size:12.5px">AI Gateway cost metadata · tags</p></div>
+      <div class="card v"><div class="label">Technology &amp; Risk</div><h3 style="margin-top:8px">Your AI policy, enforced</h3><p>Bedrock only, enforced at the gateway. A model outside policy is refused, and the record shows what ran. No AI keys stored.</p><p class="muted" style="font-size:12.5px">AI Gateway provider policy · OIDC · BYOK</p></div>
+      <div class="card v"><div class="label">Finance</div><h3 style="margin-top:8px">AI spend in your books</h3><p>The measured cost of every check is written to your audit log and joined to campaign in your database. You report from your system, not a vendor dashboard.</p><p class="muted" style="font-size:12.5px">Your audit_log · AI Gateway cost metadata</p></div>
     </div>
   </div>
 </section>
@@ -330,18 +333,19 @@
 <section class="slide" data-part="tell1">
   <div class="wrap">
     <div class="kicker">Why Vercel</div>
-    <h2>AWS stays your data plane. Vercel adds the AI and experience layer.</h2>
+    <h2>Your compliance controls become configuration, not a project</h2>
     <table class="cmp">
-      <thead><tr><th style="width:22%">You need</th><th style="width:39%">Building it yourself on Lambda + Bedrock</th><th>With Vercel</th></tr></thead>
+      <thead><tr><th style="width:26%">What you need</th><th>Human review only <span class="muted" style="font-weight:400">(today)</span></th><th>Keyword lists in the CMS</th><th>A generic AI writing assistant</th><th>Pre-check on Vercel</th></tr></thead>
       <tbody>
-        <tr><td>Model choice &amp; failover</td><td>Provider-specific integration code; failover logic you write and maintain</td><td>One API to many models; fallback order is <b>configuration</b>. You&rsquo;ll see it switch live.</td></tr>
-        <tr><td>Bedrock &amp; your AWS spend</td><td>Direct Bedrock integration</td><td>Bedrock stays the preferred provider. Add your Bedrock credentials (BYOK) and tokens bill to <b>your AWS account at zero markup</b>.</td></tr>
-        <tr><td>Cost attribution</td><td>Build your own metering per call</td><td>Cost returned on every request, plus tags, ready to join to campaigns</td></tr>
-        <tr><td>Agent &amp; tool plumbing</td><td>Hand-rolled tool loops, output parsing, retries</td><td>AI SDK: tool calling and schema-validated output in a few lines</td></tr>
-        <tr><td>The writer experience</td><td>A new front end to build, host and secure</td><td>Your portal is already on Vercel. The pre-check ships where writers already work.</td></tr>
-        <tr><td>Secrets</td><td>Model API keys to store and rotate</td><td>OIDC to AI Gateway: <b>no AI key stored anywhere</b></td></tr>
+        <tr><td>Catches nuance, like an implied guarantee</td><td>✓, days later</td><td style="color:var(--bad)">✗ exact words only</td><td class="ok">✓</td><td class="ok">✓ in seconds</td></tr>
+        <tr><td>Checks against <i>your</i> live rules</td><td class="ok">✓</td><td>A copied list that drifts</td><td style="color:var(--bad)">✗ its own idea of &ldquo;compliant&rdquo;</td><td class="ok">✓ read live through your API</td></tr>
+        <tr><td>Restricted data never reaches a model</td><td>n/a</td><td>n/a</td><td style="color:var(--bad)">✗ the draft goes as written</td><td class="ok">✓ removed inside your API first</td></tr>
+        <tr><td>AI only on providers you&rsquo;ve approved</td><td>n/a</td><td>n/a</td><td style="color:var(--bad)">✗ the vendor decides</td><td class="ok">✓ Bedrock-only, enforced by AI Gateway</td></tr>
+        <tr><td>Every check on <i>your</i> record</td><td>Manual notes</td><td style="color:var(--bad)">✗</td><td style="color:var(--bad)">✗ the vendor&rsquo;s logs</td><td class="ok">✓ your audit_log, with model, provider and cost</td></tr>
+        <tr><td>Writers stay where they work</td><td class="ok">✓</td><td class="ok">✓</td><td style="color:var(--bad)">✗ another tool</td><td class="ok">✓ inside the portal already on Vercel</td></tr>
       </tbody>
     </table>
+    <p class="foot" style="margin-top:14px">What makes the last column configuration rather than a build: AI Gateway (provider policy, cost per call, no stored AI keys) · AI SDK (tool calling, schema-checked output) · Vercel Functions in the portal you already run.</p>
   </div>
 </section>
 
@@ -357,7 +361,7 @@
           <li>🗄️ No database credentials on the Vercel side; unauthenticated calls get 401</li>
           <li>📜 Every check written to your audit log, failed runs included</li>
           <li>🧠 The model proposes, code decides: verdicts recomputed, fails closed without your rules</li>
-          <li>🔁 Automatic model fallback; Bedrock as preferred provider</li>
+          <li>🛡️ Bedrock-only enforced by the gateway; a model outside policy is refused and recorded</li>
         </ul>
       </div>
       <div class="card">
@@ -367,7 +371,7 @@
           <li>☁️ Your Bedrock credentials via BYOK, so usage bills to your AWS account</li>
           <li>🔍 Smarter redaction (entity detection) running <b>in your cloud</b>, to catch paraphrases</li>
           <li>🧾 Insert-only audit role; fail closed if the record can&rsquo;t be written</li>
-          <li>🚦 SSO, rate limits and spend budgets</li>
+          <li>🚦 Your provider policy pinned team-wide (AI Gateway allowlist); SSO, rate limits, budgets</li>
         </ul>
       </div>
     </div>
@@ -383,7 +387,7 @@
       <div class="beat"><div><b>&ldquo;Guaranteed returns&rdquo; fails → one-click fixes → passes</b></div><div class="proves">Marketing: fix before you submit</div></div>
       <div class="beat"><div><b>A confidential client in the draft</b> <span>— see exactly what the model received</span></div><div class="proves">Compliance: data never reaches the model</div></div>
       <div class="beat"><div><b>Your side of the boundary</b> <span>— audit feed, spend by campaign, a blocked call</span></div><div class="proves">Compliance &amp; Finance: your record</div></div>
-      <div class="beat"><div><b>Switch models, then take one down</b></div><div class="proves">Technology &amp; Risk: choice and failover</div></div>
+      <div class="beat"><div><b>Ask for a model outside your policy</b> <span>— the gateway refuses it, and the record shows what ran</span></div><div class="proves">Technology &amp; Risk: approved providers only, provably</div></div>
     </div>
   </div>
 </section>
@@ -403,7 +407,7 @@
       <div class="card"><div class="label">01</div><p style="color:var(--ink-2)">Clean email → <b class="ok">pass</b></p></div>
       <div class="card"><div class="label">02</div><p style="color:var(--ink-2)">Guarantees → <b style="color:var(--bad)">fail</b> → fix → <b class="ok">pass</b></p></div>
       <div class="card"><div class="label">04</div><p style="color:var(--ink-2)">Confidential client → <b>Model&rsquo;s view</b></p></div>
-      <div class="card"><div class="label">Your side</div><p style="color:var(--ink-2)">Audit · spend · <b>401</b> · then failover</p></div>
+      <div class="card"><div class="label">Your side</div><p style="color:var(--ink-2)">Audit · spend · <b>401</b> · then your AI policy</p></div>
     </div>
   </div>
 </section>
@@ -420,8 +424,8 @@
         <tr><td>Restricted data can&rsquo;t reach a model</td><td>Black bars in the model&rsquo;s view; fields withheld by <i>your</i> API</td><td class="ok">✓</td></tr>
         <tr><td>Vercel must not touch our database</td><td>No credentials on the Vercel side; a blocked call returns 401</td><td class="ok">✓</td></tr>
         <tr><td>Every check on our record</td><td>The audit number in the portal appeared live in your console</td><td class="ok">✓</td></tr>
-        <tr><td>No single-model dependency</td><td>Three models from a dropdown; an outage fell back automatically</td><td class="ok">✓</td></tr>
-        <tr><td>Cost visible by campaign</td><td>Cost per check, joined to campaign in your own database</td><td class="ok">✓</td></tr>
+        <tr><td>Only approved AI providers, provably</td><td>A model outside policy was refused at the gateway; an outage stayed on Bedrock; your audit row shows what ran</td><td class="ok">✓</td></tr>
+        <tr><td>AI spend in our own books</td><td>Cost of each check in your audit log, rolled up by campaign in your console</td><td class="ok">✓</td></tr>
         <tr><td>Writers move faster</td><td>Fail → one-click fixes → pass, before formal review</td><td class="ok">✓</td></tr>
       </tbody>
     </table>
@@ -501,7 +505,7 @@
     <h2>A mutual plan to a decision in four weeks</h2>
     <div class="card" style="margin-top:26px">
       <div class="phase"><div class="when">This week</div><ul><li><b>Northbridge:</b> confirm pilot channel and team; nominate API and Compliance owners</li><li><b>Vercel:</b> share the API contract and the security architecture for your Risk review</li></ul></div>
-      <div class="phase"><div class="when">Week 1</div><ul><li>Security review with your Risk team; agree success criteria and baseline</li><li>Stand up the API in your AWS; configure IAM federation and Bedrock BYOK</li></ul></div>
+      <div class="phase"><div class="when">Week 1</div><ul><li>Security review with your Risk team; agree success criteria and baseline</li><li>Stand up the API in your AWS; configure IAM federation, Bedrock BYOK and your provider allowlist</li></ul></div>
       <div class="phase"><div class="when">Weeks 2–3</div><ul><li>Shadow mode live for the pilot team; weekly readout on catches, false flags, cost</li></ul></div>
       <div class="phase"><div class="when">Week 4</div><ul><li>Results against success criteria → go / no-go for rollout across channels</li></ul></div>
     </div>
@@ -513,7 +517,7 @@
     <div class="kicker">Our ask</div>
     <h1 class="grad" style="max-width:1050px">Let&rsquo;s run a 4-week pilot on one channel, in shadow mode, against your AWS.</h1>
     <div class="grid g3" style="max-width:1050px">
-      <div class="card v"><div class="label">You get</div><p style="color:var(--ink-2)">Faster approvals, consistent rule checks, cost by campaign, and Bedrock with failover.</p></div>
+      <div class="card v"><div class="label">You get</div><p style="color:var(--ink-2)">Faster approvals, consistent rule checks, AI spend in your books, and AI that only runs where you allow it.</p></div>
       <div class="card n"><div class="label">You keep</div><p style="color:var(--ink-2)">Your data, entitlements, restricted registry, regulatory record and AWS spend.</p></div>
       <div class="card"><div class="label">You risk</div><p style="color:var(--ink-2)">Nothing in your control process. Shadow mode runs alongside formal review.</p></div>
     </div>

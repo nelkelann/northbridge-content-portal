@@ -189,3 +189,46 @@ also marked inline with `DECISION:` comments.
   (mitigated by ZDR/no-training models, BYOK Bedrock, regional inference).
 - Estimates are labelled as estimates (e.g. prefetch "roughly half"); untested
   behaviour is labelled (OIDC→IAM, Bedrock-only + fallback).
+
+## 21. Function duration and rendering mode, written down
+- `maxDuration = 60` on `apps/portal/app/api/precheck/route.ts`. A check is
+  typically 5–15 s: up to 6 model steps (`isStepCount(6)`) plus four calls
+  into the customer API, each capped at 8 s. 60 s covers a slow run and a
+  model fallback without letting a stuck run hold a function open
+  indefinitely. The worst case is bounded by the step cap and the per-call
+  timeouts, not by this limit; it is the outer backstop. Revisit if
+  prefetching context (TRADEOFFS C1) shortens runs, or if larger drafts are
+  allowed.
+- `dynamic = "force-dynamic"` on `apps/northbridge-api/app/page.tsx`. The
+  console is a live view of the audit feed, spend by campaign and the
+  restricted registry, read from the database per request. Without it, Next.js
+  could prerender the page at build time and show a stale snapshot, which
+  would undercut the "this is the customer's live record" point. Cost: every
+  visit hits the database. Fine for a demo console behind SSO in production;
+  a busy dashboard would want a short revalidate window instead.
+
+## 22. "Bedrock only" becomes the default, and the demo is about policy, not failover
+- The AI Gateway section of the demo and deck had drifted toward a generic
+  "switch models / survive an outage / see the cost" story. Northbridge's actual
+  requirement is governance: only approved providers, and proof of what ran.
+- New control in the portal: **Northbridge AI policy**. `bedrock-only`
+  (default) sends `only: ['bedrock']`, a hard filter applied by AI Gateway, and
+  limits fallbacks to models Bedrock serves. `bedrock-preferred` sends
+  `order: ['bedrock','anthropic']` and keeps cross-provider failover.
+- Verified locally against the live gateway and API (audit rows #41–43):
+  Gemini under Bedrock only → refused by the gateway, Claude Sonnet on Bedrock
+  served; Sonnet outage under Bedrock only → Haiku on Bedrock; Gemini under
+  Bedrock preferred → served by Google Vertex. With no approved fallback the
+  gateway returns `400 No available providers match the 'only' filter`.
+- The Governance panel shows the policy and marks refused models ("not on
+  Bedrock · refused"). `policyBlocked` is derived from routing attempts that
+  failed with no provider attempt, excluding the simulated outage.
+- Not stored as its own audit column: the existing columns (requested model,
+  served model, provider, model_attempts) already prove what ran. Production
+  would pin the rule team-wide with the AI Gateway provider allowlist.
+- Found while testing: Bedrock ignores `temperature` for Claude 5.5 (AI SDK
+  warning), so entry 6's `temperature: 0` has no effect there. Left in place
+  (it applies on providers that support it); docs corrected.
+- Slide 7 now compares against what a compliance team actually weighs (human
+  review only, keyword lists in the CMS, a generic AI writing assistant)
+  instead of "build it on Lambda + Bedrock".

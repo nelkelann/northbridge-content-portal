@@ -23,7 +23,7 @@ No login is needed. The API's data endpoints (`/api/requests`, `/api/rules`, `/a
    - **02 Guaranteed returns** → `FAIL`, high-severity `NB-PERF-001` flags. Click **Apply N fixes**, then **Re-run**: it passes.
    - **03 Superlative + missing disclosure** → `FAIL`: `NB-SUP-001` on "the best", high `NB-RISK-001` missing.
    - **04 Tricky: restricted client name** → open **Model's view**: the client name and the embargoed `11.2%` are **black bars**. They were replaced by Northbridge's API before leaving their cloud, and `client_name` / `unreleased_performance` were stripped from the Workfront record. The model still flags `NB-CONF-001`.
-2. Under the draft, switch the model (**Sonnet / Haiku / Gemini**) or toggle **Simulate primary outage** and run again. The Governance panel shows the failed attempt, the fallback model, the provider (Amazon Bedrock) and the new cost.
+2. Under the draft, the **Northbridge AI policy** is **Bedrock only**. Pick **Gemini 3.5 Flash** (outside policy) and run: the gateway refuses it and the approved Claude on Bedrock serves the check. Or toggle **Simulate primary model outage**: it falls back to Claude Haiku, still on Bedrock. The Governance panel shows the policy, the refused or failed attempt, the served model, the provider and the cost.
 3. Open the **API console**: your runs appear within 5 s with cost and items withheld, and **Try the boundary without a token** returns `401`.
 
 ![Fallback after a simulated outage, with cost and waterfall](docs/screenshots/portal-fallback.png)
@@ -43,8 +43,8 @@ flowchart LR
     P --> R --> AISDK
   end
 
-  GW["Vercel AI Gateway<br/>OIDC auth · model fallback<br/>provider order bedrock → anthropic<br/>cost + workfront tags"]
-  LLM["Amazon Bedrock (preferred)<br/>Anthropic / Google (fallback)"]
+  GW["Vercel AI Gateway<br/>OIDC auth · provider policy: Bedrock only<br/>approved fallbacks<br/>cost + workfront tags"]
+  LLM["Amazon Bedrock (approved)<br/>nothing served outside policy"]
 
   subgraph Customer["Northbridge cloud: real design is their AWS account<br/>(prototype: separate Vercel project + Neon)"]
     API["Northbridge API layer<br/>apps/northbridge-api<br/>bearer auth · redaction · console"]
@@ -70,7 +70,7 @@ Source: [`docs/architecture.mmd`](docs/architecture.mmd).
    - `getRequestContext(requestId)` → `GET /api/requests/:id` (restricted columns stripped per `restricted_fields`)
    - `getApprovedLanguage(channel)` → `GET /api/rules?channel=` (channel rules plus all-channel rules)
    - then the structured-output step validated by zod: `{ verdict, summary, flags[{ ruleId, severity, excerpt, issue, suggestedRewrite }] }`
-   - gateway options: `order: ['bedrock','anthropic']`, `models: [fallbacks…]`, `tags: ['app:compliance-precheck','workfront:<id>']`
+   - gateway options: `only: ['bedrock']` (or `order: ['bedrock','anthropic']` under "Bedrock preferred"), `models: [fallbacks…]`, `tags: ['app:compliance-precheck','workfront:<id>']`
 4. Code guardrails: drop flags citing unknown rule IDs, recompute the verdict from severities, fail closed if the rules were never loaded. Corrections are shown in the UI.
 5. Portal → `POST /api/audit`: the API writes the regulatory record (draft SHA-256, redacted draft, flags, model, provider, model attempts, tokens, **cost**, generation IDs, tool calls, redactions). Failed model runs are recorded as `verdict = 'error'`.
 
@@ -83,7 +83,7 @@ Source: [`docs/architecture.mmd`](docs/architecture.mmd).
 | Restricted-field and restricted-term registries | The definition of "restricted" is itself sensitive (it *is* a list of client names). Redaction runs where the data lives, so nothing restricted is sent out and then redacted. The API console shows only field names and term *counts*. |
 | Audit log, including AI cost | Regulatory record with the firm's retention. Cost lives next to the record, so Finance joins spend to Workfront campaigns without exporting either. |
 | Database credentials | The portal project has **no** `DATABASE_URL`. Neon is connected only to the API project. |
-| Model inference (preferred) | Claude is routed through **Amazon Bedrock** first. The prototype uses Vercel's Bedrock keys; in production Northbridge adds its own Bedrock credentials via AI Gateway BYOK (zero token markup), so usage bills to their AWS account and can count against their commitment. Turning off "Fallback to Vercel Keys" keeps every request on their credentials ($0.20 per 1,000 requests). |
+| Model inference (policy) | By default Claude runs **only on Amazon Bedrock**, enforced by AI Gateway (`only`); "Bedrock preferred" (`order`) is the opt-in alternative that allows failover to Anthropic direct. The prototype uses Vercel's Bedrock keys; in production Northbridge adds its own Bedrock credentials via AI Gateway BYOK (zero token markup), so usage bills to their AWS account and can count against their commitment. Turning off "Fallback to Vercel Keys" keeps every request on their credentials ($0.20 per 1,000 requests). |
 
 **In the real design** the API layer is a customer-owned service in Northbridge's AWS account (e.g. API Gateway + Lambda or ECS in front of RDS). Here it's a second Vercel project in the same monorepo (`apps/northbridge-api`) so the HTTP boundary, the bearer token and the redaction are real and testable. The portal depends only on the HTTP contract.
 
@@ -108,7 +108,7 @@ Source: [`docs/architecture.mmd`](docs/architecture.mmd).
 |---|---|---|
 | **Vercel Functions** (streaming) | `apps/portal/app/api/precheck/route.ts`, `apps/northbridge-api/app/api/*` | Route handlers; the pre-check streams NDJSON progress events; `maxDuration = 60`. |
 | **AI SDK 7** | `apps/portal/lib/precheck.ts` | `generateText` + `tool()` + `Output.object({ schema })`, `stopWhen: isStepCount(6)`. |
-| **AI Gateway: routing** | same | Model from an allowlist (`AI_MODEL` default `anthropic/claude-sonnet-5.5`); `providerOptions.gateway.order = ['bedrock','anthropic']`; fallback models via `providerOptions.gateway.models`. **Verified**: fallback fires on a simulated outage, and every run so far was served by Bedrock. |
+| **AI Gateway: provider policy and routing** | same | Model from an allowlist (`AI_MODEL` default `anthropic/claude-sonnet-5.5`); policy **Bedrock only** = `providerOptions.gateway.only = ['bedrock']` with fallbacks limited to models Bedrock serves; **Bedrock preferred** = `order = ['bedrock','anthropic']`. **Verified**: under Bedrock only, Gemini is refused by the gateway and Claude Sonnet on Bedrock serves the check; a simulated outage falls back to Haiku on Bedrock; with no approved fallback the gateway returns 400. Production would pin the same rule team-wide with the AI Gateway provider allowlist. |
 | **AI Gateway: spend** | same | Per-step `providerMetadata.gateway` cost summed per run; `tags` (`workfront:<id>`) for Gateway reporting; served model and provider read from gateway routing metadata (not `response.modelId`, which echoes the requested ID after a fallback). |
 | **Vercel OIDC** | portal project | Authenticates the AI SDK to AI Gateway; no `AI_GATEWAY_API_KEY` anywhere. |
 | **Vercel Marketplace (Neon Postgres)** | `northbridge-api` project only | `vercel integration add neon`; injects `DATABASE_URL`. |

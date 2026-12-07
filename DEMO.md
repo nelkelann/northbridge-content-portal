@@ -14,20 +14,20 @@ They want AI to catch these *before* formal review, but three things block them:
 
 - **Data can't leave.** Client names, mandate details and embargoed performance figures are restricted (some are potential MNPI). A front end that sends drafts straight to a model is a non-starter.
 - **Regulatory record.** Every AI-assisted check has to be auditable in *their* systems, not a vendor's.
-- **Model and cost governance.** They're an AWS shop with a Bedrock commitment, Finance wants to know what AI costs per campaign, and Risk wants failover so one model outage doesn't stop the content pipeline.
+- **AI policy and spend in their books.** Only approved AI providers may run (today that's Bedrock), and they must prove which one ran every check. Finance wants AI spend in their own books, by campaign, like any other cost.
 
 ### Vercel's role: own presentation, orchestration and the AI experience
 
 - **Next.js on Vercel** for the portal UI, with **Vercel Functions** running the AI orchestration (streaming progress to the browser).
 - **AI SDK** for the tool-calling loop and schema-validated structured output (zod). The model calls Northbridge's API through two tools and returns typed flags, not prose.
-- **AI Gateway** for one API to all models, **Bedrock-first provider routing**, model fallback, per-request cost and **cost tags** (`workfront:<request>`), with **OIDC** auth so no API key is stored anywhere.
+- **AI Gateway** to **enforce the provider policy** (`only: ['bedrock']`, so a model outside policy is refused by the gateway itself), approved fallbacks, per-request cost and **cost tags** (`workfront:<request>`), with **OIDC** auth so no API key is stored anywhere.
 - **Vercel Marketplace (Neon)** standing in for the customer database. It is connected *only* to the customer-API project.
 
 ### What stays with Northbridge
 
 - **Data and entitlements:** Workfront request data, the approved-language rules library, and the restricted-data registry (field-level and term-level). Redaction runs *inside* their API, so restricted values never leave, not even to the portal.
 - **Regulatory record:** the `audit_log` lives in their database, written by their API, including model, provider, tokens, cost, tool calls and what was withheld.
-- **Cloud commitments:** Claude is served through **Amazon Bedrock** first (falls back to Anthropic direct). With their own Bedrock credentials in AI Gateway BYOK, inference bills to their AWS account and can draw down their commitment. The prototype uses Vercel's Bedrock keys.
+- **Cloud commitments:** by default Claude runs **only on Amazon Bedrock** (a hard gateway filter). "Bedrock preferred" is the one-setting alternative if they'd rather have failover to Anthropic direct. With their own Bedrock credentials in AI Gateway BYOK, inference bills to their AWS account and can draw down their commitment. The prototype uses Vercel's Bedrock keys.
 - In the real design their API layer is API Gateway + Lambda in front of RDS in their AWS account. In this prototype it's a second Vercel project so the boundary is real and clickable.
 
 ### Outcomes to validate
@@ -37,9 +37,9 @@ They want AI to catch these *before* formal review, but three things block them:
 | Restricted data never reaches the model | Scenario 4 → "Model's view" black bars + Governance "Withheld at the boundary" |
 | The portal can't touch the database | API console → "Portal DB access: None" + token probe returns 401 |
 | Every AI check is a regulatory record | Governance "Audit receipt #N" → same row appears live in the API console |
-| Model flexibility without app changes | Model switcher (Sonnet ↔ Haiku ↔ Gemini) on the same draft |
-| Resilience through failover | "Simulate primary outage" → Gateway falls back, routing chain shows the failed attempt |
-| Cost visibility per run and per campaign | Governance "Cost of this check" + API console "AI spend by campaign" |
+| AI runs only on approved providers, provably | Policy **Bedrock only** → pick Gemini → the gateway refuses it and the approved Claude on Bedrock serves the check; the audit row shows requested vs served |
+| Staying in policy when a model fails | "Simulate primary model outage" → next approved model, still on Bedrock |
+| AI spend in their own books | Governance "Cost of this check" + API console "AI spend by campaign" |
 | Writers get faster, not just policed | Apply-fix and re-run: fail → pass in two clicks |
 
 ---
@@ -50,7 +50,7 @@ They want AI to catch these *before* formal review, but three things block them:
    - **Portal**: https://northbridge-portal-three.vercel.app
    - **API console**: https://northbridge-api-lime.vercel.app
 2. **Warm it up:** click scenario 1 once and let it finish. The first run after a quiet period pays a cold start.
-3. Check the toggles: model **Claude Sonnet 5.5**, **Prefer Amazon Bedrock** on, **Simulate primary outage** off.
+3. Check the controls: policy **Bedrock only**, model **Claude Sonnet 5.5**, **Simulate primary model outage** off.
 4. Optional third tab: Vercel dashboard → AI Gateway → Logs, to show the same requests and tags from Vercel's side.
 5. Confirm AI Gateway credit or budget is fine (each Sonnet run costs about $0.02–0.03).
 
@@ -104,18 +104,19 @@ Switch to the **API console** tab.
 - **Try the boundary without a token** → click `GET /api/requests/WF-10424` → **401 Unauthorized: boundary held**. Then `POST /api/audit (forge a record)` → 401.
 - KPI tile: **Portal DB access: None**.
 
-### 5:00 — Models, failover and cost (1 min 30 s)
+### 5:00 — Your AI policy, enforced and on the record (1 min 30 s)
 
 Back to the portal. Load **02 Guaranteed returns** and scroll to Governance.
 
-1. **Bedrock:** "Model served: Claude Sonnet 5.5 via **Amazon Bedrock**." Provider order `bedrock → anthropic`. "Add your own Bedrock credentials (BYOK) and this bills to your AWS account at zero token markup; Anthropic direct is the backup."
-2. **Switch model:** pick **Claude Haiku 5.5**, hit **Run**. Same flags in this case, about **$0.002 against $0.03**. "No code change, one gateway model string. The audit row records which model made the call."
-3. **Failover:** switch back to Sonnet, toggle **Simulate primary outage**, run again. Routing shows **~~claude-sonnet-5.5~~ → Claude Haiku 5.5 @ bedrock**, with a `fallback` badge. "The content pipeline didn't stop. The fallback order is gateway configuration, not application code."
-4. **Cost:** the **Cost of this check** tile, then back in the API console **AI spend by campaign**. "Every gateway call is tagged with the Workfront request. Finance gets cost per campaign from their own system of record, joined to Workfront data that never left their cloud."
+1. **The policy:** point at **Northbridge AI policy · enforced by AI Gateway**, set to **Bedrock only**. Governance shows "Provider policy: Bedrock only · `only: [bedrock]` · hard filter" and "Model served: Claude Sonnet 5.5 via **Amazon Bedrock**." "Your policy is configuration the gateway enforces, not a promise in our code."
+2. **Ask for something outside policy:** pick **Gemini 3.5 Flash** (its tile reads "Outside policy · gateway will refuse"), hit **Run**. Routing shows **~~Gemini 3.5 Flash~~ not on Bedrock · refused → Claude Sonnet 5.5 @ bedrock**; Model served says "requested Gemini 3.5 Flash (refused: outside policy)". "The refusal happened in the gateway, not in our UI. Gemini is served by Google Vertex, so your policy ruled it out, and the record shows exactly what ran instead."
+3. **A model fails, the policy holds:** switch back to Sonnet, toggle **Simulate primary model outage**, run again. Routing shows **~~claude-sonnet-5.5~~ → Claude Haiku 5.5 @ bedrock**. "Fallbacks are limited to models Bedrock serves, so even a failure can't take you out of policy."
+4. **Your books:** the **Cost of this check** tile, then in the API console the new audit rows (requested vs served model, provider, cost) and **AI spend by campaign**. "Finance reports AI spend from your own system of record, joined to Workfront data that never left your cloud."
+5. *(Optional)* flip the policy to **Bedrock preferred**: "If you'd rather have resilience than placement, it's one setting: the gateway may fail over to Anthropic direct. Your call, not ours."
 
 ### 6:30 — Close (30 s)
 
-> "Vercel took the parts that change fast: the experience, the AI orchestration, model choice and routing. Northbridge kept the parts they're accountable for: the data, the entitlements, and the record. The seam between them is one authenticated HTTP contract, so swapping this mock for their real AWS API is a URL and an auth change."
+> "Vercel took the parts that change fast: the experience, the AI orchestration and the enforcement of your AI policy. Northbridge kept the parts they're accountable for: the data, the entitlements, and the record. The seam between them is one authenticated HTTP contract, so swapping this mock for their real AWS API is a URL and an auth change."
 
 Show the **Where the time went** waterfall if asked about latency: nearly all the time is the model loop. Northbridge's API hops are tens of milliseconds.
 
@@ -142,7 +143,7 @@ The API hops are 40–150 ms against roughly 10 s for the model, so it isn't the
 Agreed, it's the demo shortcut. Production would use short-lived, audience-scoped credentials: Vercel OIDC tokens federated into AWS IAM, so their API Gateway verifies the caller is *this* project and environment with no stored secret, plus private connectivity or static egress IPs (Vercel Secure Compute) for the allow-list. *(Recommended direction; not built or tested here.)*
 
 **"Does our data train the model? Where does inference happen?"**
-The model allowlist only includes models flagged zero-data-retention and no-training in the AI Gateway catalogue, and the model only ever receives redacted text. Bedrock-first routing keeps Claude inference on AWS. AI Gateway also offers regional inference and team provider allowlists. *(Mention, not configured in this prototype.)*
+The model allowlist only includes models flagged zero-data-retention and no-training in the AI Gateway catalogue, and the model only ever receives redacted text. The default "Bedrock only" policy keeps Claude inference on AWS, enforced by the gateway. In production the same rule is pinned team-wide with the AI Gateway provider allowlist, and regional inference can pin the region. *(Allowlist and region pinning are not configured in this prototype.)*
 
 **"What if the model hallucinates a rule or says pass when it shouldn't?"**
 Code guardrails: flags citing unknown rule IDs are dropped, the verdict is recomputed from severities, and the run **fails closed** if the rules weren't loaded. Any correction is shown in the panel and stored. It's a *pre*-check: the formal human review still happens.
