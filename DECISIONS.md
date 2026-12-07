@@ -41,3 +41,25 @@ also marked inline with `DECISION:` comments.
 - Audit is append-only over HTTP; no update or delete route exists.
 - Redaction reports *that* a field or term category was withheld, never the
   value, so the Governance panel can prove redaction without leaking.
+
+## 6. AI route: generateText + tools + Output.object, not a chat UI
+- One `generateText` call with two tools (`getRequestContext`,
+  `getApprovedLanguage`) and `Output.object({ schema })`. AI SDK 7 counts
+  structured-output generation as a step, so `stopWhen: isStepCount(6)`
+  (2 tool steps + 1 output step + headroom).
+- Non-streaming on purpose: the output is a verdict object rendered as a
+  whole. Streaming partial flags adds UI complexity for little demo value.
+- `temperature: 0` for repeatable verdicts on the canned examples.
+- Model in `AI_MODEL` (default `anthropic/claude-sonnet-5.5`), fallbacks in
+  `AI_FALLBACK_MODELS` passed as `providerOptions.gateway.models`. Model IDs
+  checked against the live gateway catalogue (`/v1/models`) on 2026-12-07.
+
+## 7. Deterministic guardrails after the model
+- The model proposes, code enforces: flags citing rule IDs that the tool never
+  returned are dropped; the verdict is recomputed from severities; if the
+  rules were never loaded the run fails closed. Every correction is listed in
+  the Governance panel so nothing is silently changed.
+
+## 8. Audit write failure does not hide the result (demo choice)
+- If the audit POST fails the user still sees the result, with a red audit
+  error in the Governance panel. Production should likely fail closed.
