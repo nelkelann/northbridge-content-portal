@@ -65,3 +65,9 @@ CREATE TABLE IF NOT EXISTS audit_log (
   tool_calls       jsonb NOT NULL DEFAULT '[]',
   redactions       jsonb NOT NULL DEFAULT '[]'
 );
+
+-- v2: cost and routing attribution per run (Finance can join cost to campaign via request_id).
+ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS cost_usd       numeric(12, 7);
+ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS provider       text;
+ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS model_attempts jsonb NOT NULL DEFAULT '[]';
+ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS generation_ids text[] NOT NULL DEFAULT '{}';
