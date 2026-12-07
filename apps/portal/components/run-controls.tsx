@@ -1,21 +1,21 @@
 "use client";
 
-import { Cloud, Zap } from "lucide-react";
-import { MODEL_OPTIONS, type ModelId } from "@/lib/models";
+import { ShieldCheck, Zap } from "lucide-react";
+import { MODEL_OPTIONS, type ModelId, type ProviderPolicy } from "@/lib/models";
 
 export function RunControls({
   model,
   onModel,
-  viaBedrock,
-  onViaBedrock,
+  policy,
+  onPolicy,
   outage,
   onOutage,
   disabled,
 }: {
   model: ModelId;
   onModel: (m: ModelId) => void;
-  viaBedrock: boolean;
-  onViaBedrock: (v: boolean) => void;
+  policy: ProviderPolicy;
+  onPolicy: (p: ProviderPolicy) => void;
   outage: boolean;
   onOutage: (v: boolean) => void;
   disabled: boolean;
@@ -23,12 +23,38 @@ export function RunControls({
   return (
     <div className="space-y-3">
       <div>
+        <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-widest text-slate-500">
+          <ShieldCheck className="size-3.5" aria-hidden /> Northbridge AI policy · enforced by AI Gateway
+        </div>
+        <div role="radiogroup" className="grid grid-cols-2 gap-1 rounded-xl bg-black/30 p-1 ring-1 ring-white/10">
+          {POLICIES.map((p) => {
+            const on = policy === p.id;
+            return (
+              <button
+                key={p.id}
+                role="radio"
+                aria-checked={on}
+                disabled={disabled}
+                onClick={() => onPolicy(p.id)}
+                className={`rounded-lg px-2 py-1.5 text-left transition disabled:opacity-60 ${
+                  on ? "bg-northbridge/15 text-orange-50 shadow ring-1 ring-northbridge/40" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                }`}
+              >
+                <div className="text-xs font-semibold">{p.label}</div>
+                <div className="text-[10px] text-slate-500">{p.note}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div>
         <div className="mb-1.5 text-[11px] font-medium uppercase tracking-widest text-slate-500">
-          Model · switched per request through AI Gateway, no code change
+          Model requested · the policy decides what may serve it
         </div>
         <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-xl bg-black/30 p-1 ring-1 ring-white/10">
           {MODEL_OPTIONS.map((m) => {
             const on = model === m.id;
+            const outsidePolicy = policy === "bedrock-only" && !m.onBedrock;
             return (
               <button
                 key={m.id}
@@ -41,7 +67,9 @@ export function RunControls({
                 }`}
               >
                 <div className="text-xs font-semibold">{m.label}</div>
-                <div className="text-[10px] text-slate-500">{m.note}</div>
+                <div className={`text-[10px] ${outsidePolicy ? "text-amber-300" : "text-slate-500"}`}>
+                  {outsidePolicy ? "Outside policy · gateway will refuse" : m.note}
+                </div>
               </button>
             );
           })}
@@ -49,26 +77,23 @@ export function RunControls({
       </div>
       <div className="flex flex-wrap gap-2">
         <Toggle
-          on={viaBedrock}
-          onChange={onViaBedrock}
-          disabled={disabled}
-          icon={<Cloud className="size-3.5" aria-hidden />}
-          label="Prefer Amazon Bedrock"
-          hint="Gateway provider order: bedrock → anthropic"
-        />
-        <Toggle
           on={outage}
           onChange={onOutage}
           disabled={disabled}
           icon={<Zap className="size-3.5" aria-hidden />}
-          label="Simulate primary outage"
-          hint="Primary model unreachable → gateway falls back"
+          label="Simulate primary model outage"
+          hint={policy === "bedrock-only" ? "Primary unreachable → next approved model, still on Bedrock" : "Primary unreachable → gateway falls back"}
           tone="amber"
         />
       </div>
     </div>
   );
 }
+
+const POLICIES: Array<{ id: ProviderPolicy; label: string; note: string }> = [
+  { id: "bedrock-only", label: "Bedrock only", note: "Hard filter · nothing runs elsewhere" },
+  { id: "bedrock-preferred", label: "Bedrock preferred", note: "May fail over to Anthropic" },
+];
 
 function Toggle({
   on,

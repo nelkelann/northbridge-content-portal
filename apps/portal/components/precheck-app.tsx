@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Governance, PrecheckEvent, Redaction, Stage } from "@/lib/events";
 import { applyFix } from "@/lib/highlight";
-import { MODEL_OPTIONS, type ModelId } from "@/lib/models";
+import { MODEL_OPTIONS, type ModelId, type ProviderPolicy } from "@/lib/models";
 import { SAMPLES } from "@/lib/samples";
 import type { PrecheckResult } from "@/lib/schema";
 import { BoundaryTrace, type StageState } from "./boundary-trace";
@@ -37,11 +37,11 @@ export function PrecheckApp() {
   const [tab, setTab] = useState<"edit" | "review">("edit");
   const [editedSinceRun, setEditedSinceRun] = useState(false);
   const [model, setModel] = useState<ModelId>(MODEL_OPTIONS[0].id);
-  const [viaBedrock, setViaBedrock] = useState(true);
+  const [policy, setPolicy] = useState<ProviderPolicy>("bedrock-only");
   const [outage, setOutage] = useState(false);
   const runId = useRef(0);
-  const opts = useRef({ model, routeViaBedrock: viaBedrock, simulateOutage: outage });
-  opts.current = { model, routeViaBedrock: viaBedrock, simulateOutage: outage };
+  const opts = useRef({ model, providerPolicy: policy, simulateOutage: outage });
+  opts.current = { model, providerPolicy: policy, simulateOutage: outage };
 
   const run = useCallback(async (id: string, text: string) => {
     const mine = ++runId.current;
@@ -180,8 +180,8 @@ export function PrecheckApp() {
             <RunControls
               model={model}
               onModel={setModel}
-              viaBedrock={viaBedrock}
-              onViaBedrock={setViaBedrock}
+              policy={policy}
+              onPolicy={setPolicy}
               outage={outage}
               onOutage={setOutage}
               disabled={running}

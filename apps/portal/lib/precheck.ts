@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { generateText, isStepCount, Output, tool } from "ai";
 import { z } from "zod";
 import type { Governance, ModelAttempt, PrecheckEvent, Redaction, Span, Stage, ToolTrace } from "./events";
-import { MODEL_IDS, OUTAGE_SUFFIX } from "./models";
+import { MODEL_IDS, onBedrock, OUTAGE_SUFFIX } from "./models";
 import { northbridge } from "./northbridge";
 import { precheckSchema, type PrecheckOptions, type PrecheckResult } from "./schema";
 
@@ -78,10 +78,18 @@ export async function runPrecheck(requestId: string, draft: string, emit: Emit =
   // DECISION: the outage is simulated by asking for a model ID that cannot resolve. That is a
   // model-level failure, which is exactly what `providerOptions.gateway.models` fails over on.
   const primary = simulatedOutage ? `${requested}${OUTAGE_SUFFIX}` : requested;
-  const fallbacks = [...new Set([MODEL, ...FALLBACK_MODELS, ...MODEL_IDS])].filter((m) => m !== requested);
-  // DECISION: prefer Amazon Bedrock for Claude (Northbridge is an AWS shop); fall back to Anthropic direct.
+  const policy = opts.providerPolicy ?? "bedrock-only";
+  const bedrockOnly = policy === "bedrock-only";
+  // DECISION: under "bedrock-only", fallbacks are limited to models Bedrock serves, so a fallback can never
+  // need a provider the policy forbids. Under "bedrock-preferred", any allowlisted model may serve.
+  const fallbacks = [...new Set([MODEL, ...FALLBACK_MODELS, ...MODEL_IDS])]
+    .filter((m) => m !== requested)
+    .filter((m) => !bedrockOnly || onBedrock(m));
+  // DECISION: Bedrock is a policy, not a preference, by default: `only` is a hard filter enforced by the gateway.
+  // "bedrock-preferred" uses `order` instead and may fail over to Anthropic direct.
   // Billing to Northbridge's own AWS account needs their Bedrock credentials in AI Gateway BYOK. This prototype uses Vercel's keys.
-  const providerOrder = (opts.routeViaBedrock ?? true) ? ["bedrock", "anthropic"] : null;
+  const routing = bedrockOnly ? { only: ["bedrock"] } : { order: ["bedrock", "anthropic"] };
+  const providerOrder = bedrockOnly ? ["bedrock"] : ["bedrock", "anthropic"];
   // DECISION: tag every gateway call with the Workfront request so spend is attributable in
   // AI Gateway reporting; the campaign join happens in Northbridge's DB via audit_log.request_id.
   const tags = ["app:compliance-precheck", `workfront:${id}`];
@@ -189,7 +197,7 @@ export async function runPrecheck(requestId: string, draft: string, emit: Emit =
       temperature: 0,
       // DECISION: model fallback, provider order and cost tags are gateway options, not app code.
       providerOptions: {
-        gateway: { models: fallbacks, tags, ...(providerOrder ? { order: providerOrder } : {}) },
+        gateway: { models: fallbacks, tags, ...routing },
       },
     });
   } catch (err) {
@@ -251,6 +259,11 @@ export async function runPrecheck(requestId: string, draft: string, emit: Emit =
     modelUsed: served,
     provider: lastMeta?.routing?.finalProvider ?? lastMeta?.routing?.resolvedProvider ?? null,
     providerOrder,
+    providerPolicy: policy,
+    // Models the gateway skipped because no permitted provider serves them (distinct from a simulated outage).
+    policyBlocked: bedrockOnly
+      ? [...new Set(attempts.filter((a) => !a.ok && !a.provider && !a.model.endsWith(OUTAGE_SUFFIX)).map((a) => a.model))]
+      : [],
     simulatedOutage,
     attempts,
     routeChanged,

@@ -27,7 +27,12 @@ export function GovernancePanel({ g }: { g: Governance }) {
             via <ProviderBadge p={g.provider} />
             {fellBack && <span className="rounded bg-amber-300/10 px-1.5 py-0.5 text-[11px] text-amber-200 ring-1 ring-amber-300/30">fallback</span>}
           </div>
-          {fellBack && <div className="mt-1 text-[11px] text-slate-500">requested {short(g.modelRequested)}{g.simulatedOutage ? " (simulated outage)" : ""}</div>}
+          {fellBack && (
+            <div className="mt-1 text-[11px] text-slate-500">
+              requested {short(g.modelRequested)}
+              {g.simulatedOutage ? " (simulated outage)" : g.policyBlocked.length ? " (refused: outside policy)" : ""}
+            </div>
+          )}
         </Tile>
         <Tile icon={Coins} label="Cost of this check">
           <div className="text-lg font-semibold text-white">{g.cost ? usd(g.cost.totalUsd) : "n/a"}</div>
@@ -75,14 +80,27 @@ export function GovernancePanel({ g }: { g: Governance }) {
                   {a.ok ? <CheckCircle2 className="size-3" aria-hidden /> : <XCircle className="size-3" aria-hidden />}
                   <span className={a.ok ? "" : "line-through decoration-rose-300/60"}>{short(a.model)}</span>
                   {a.provider && <span className="text-slate-400">@ {a.provider}</span>}
+                  {!a.ok && g.policyBlocked.includes(a.model) && <span className="text-[10px] text-amber-200">not on Bedrock · refused</span>}
                 </span>
               </li>
             ))}
           </ol>
           {g.routeChanged && <p className="mt-2 text-[11px] text-amber-200">Later steps took a different route; see Gateway logs.</p>}
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-            <dt className="text-slate-500">Provider order</dt>
-            <dd className="font-mono text-slate-300">{g.providerOrder?.join(" → ") ?? "gateway default"}</dd>
+            <dt className="text-slate-500">Provider policy</dt>
+            <dd className="text-slate-300">
+              {g.providerPolicy === "bedrock-only" ? (
+                <>
+                  <span className="font-semibold text-orange-100">Bedrock only</span>{" "}
+                  <span className="font-mono text-[11px] text-slate-500">only: [bedrock] · hard filter</span>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold">Bedrock preferred</span>{" "}
+                  <span className="font-mono text-[11px] text-slate-500">order: {g.providerOrder?.join(" → ")}</span>
+                </>
+              )}
+            </dd>
             <dt className="text-slate-500">Fallback models</dt>
             <dd className="font-mono text-slate-300">{g.fallbackModels.map(short).join(" → ")}</dd>
             <dt className="text-slate-500">Cost tags</dt>

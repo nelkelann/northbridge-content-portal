@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return Response.json({ error: parsed.error.issues.map((i) => i.message).join("; ") }, { status: 400 });
   }
-  const { requestId, draft, model, routeViaBedrock, simulateOutage } = parsed.data;
+  const { requestId, draft, model, providerPolicy, simulateOutage } = parsed.data;
   const encoder = new TextEncoder();
 
   // DECISION: stream progress as NDJSON so the UI shows each boundary hop as it
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     async start(controller) {
       const emit = (e: PrecheckEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
       try {
-        const out = await runPrecheck(requestId, draft, emit, { model, routeViaBedrock, simulateOutage });
+        const out = await runPrecheck(requestId, draft, emit, { model, providerPolicy, simulateOutage });
         emit({ type: "result", ...out });
       } catch (err) {
         console.error("precheck failed", err);

@@ -33,6 +33,8 @@ export type Governance = {
   modelUsed: string | null;
   provider: string | null;
   providerOrder: string[] | null;
+  providerPolicy: "bedrock-only" | "bedrock-preferred";
+  policyBlocked: string[];
   simulatedOutage: boolean;
   /** Gateway routing attempts for the first model call; later steps follow the same route unless `routeChanged`. */
   attempts: ModelAttempt[];
