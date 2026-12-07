@@ -6,6 +6,7 @@ You're the Vercel seller. The room is Northbridge Capital. The goal of the meeti
 - **Writer's portal (demo):** https://northbridge-portal-three.vercel.app
 - **"Your console" (their side of the boundary):** https://northbridge-api-lime.vercel.app
 - **Long-form read-aloud narration (technical + business):** [SCRIPT.md](SCRIPT.md)
+- **Bullet talking points per slide:** [TALKING-POINTS.md](TALKING-POINTS.md)
 - **Depth for tough questions:** [docs/TRADEOFFS.md](docs/TRADEOFFS.md)
 
 How to read this script:
