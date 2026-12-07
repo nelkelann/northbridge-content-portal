@@ -5,16 +5,16 @@ flowchart LR
 
   subgraph Vercel["Vercel (presentation, orchestration, AI)"]
     P["Portal · Next.js App Router<br/>apps/portal"]
-    R["/api/precheck<br/>Vercel Function"]
+    R["/api/precheck<br/>Vercel Function · NDJSON stream"]
     AISDK["AI SDK generateText<br/>tools + Output.object (zod)"]
     P --> R --> AISDK
   end
 
-  GW["Vercel AI Gateway<br/>AI_MODEL + fallback order<br/>(OIDC auth)"]
-  LLM["Model providers<br/>Anthropic / Google"]
+  GW["Vercel AI Gateway<br/>OIDC auth · model fallback<br/>provider order bedrock → anthropic<br/>cost + workfront tags"]
+  LLM["Amazon Bedrock (preferred)<br/>Anthropic / Google (fallback)"]
 
   subgraph Customer["Northbridge cloud — real design: their AWS account<br/>(prototype: separate Vercel project + Neon)"]
-    API["Northbridge API layer<br/>apps/northbridge-api<br/>bearer auth · redaction"]
+    API["Northbridge API layer<br/>apps/northbridge-api<br/>bearer auth · redaction · console"]
     DB[("Postgres (Neon)<br/>workfront_requests · approved_language_rules<br/>restricted_fields · restricted_terms · audit_log")]
     API --> DB
   end
@@ -24,4 +24,4 @@ flowchart LR
   R -- "1 POST /api/redact" --> API
   AISDK -- "2 tool: getRequestContext → GET /api/requests/:id" --> API
   AISDK -- "3 tool: getApprovedLanguage → GET /api/rules" --> API
-  R -- "4 POST /api/audit" --> API
+  R -- "4 POST /api/audit (incl. cost, provider, attempts)" --> API

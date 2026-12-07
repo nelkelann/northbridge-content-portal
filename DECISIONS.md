@@ -103,3 +103,48 @@ also marked inline with `DECISION:` comments.
   written, zero restricted terms in stored redacted drafts). The human
   accept/reject Workflow would double the surface area for a demo already
   showing the boundary story. Listed in README as the natural next step.
+
+## 13. UI rebuild: make the boundary visible, not just correct
+- Feedback: the first UI was a bare form and the API app looked pointless.
+  The architecture was right but invisible. The rebuild makes each claim
+  something a reviewer can *see*: a live two-lane trace (Vercel vs Northbridge)
+  streamed from the server, the exact redacted text the model saw (black bars),
+  flags you can click to locate and one-click apply, and a cost/latency panel.
+- NDJSON progress stream from the route instead of AI SDK UI message streams:
+  the UI needs boundary-hop events, not tokens.
+- Waterfall colours: Vercel `#3987e5`, Northbridge `#d95926`, validated with the
+  dataviz palette validator on the `#0f172a` panel (CVD ΔE 26.8). Identity is
+  also carried by legend and labels, never colour alone.
+
+## 14. The API app gets a job: customer-side console
+- The brief requires a separate API project; visiting it showed one sentence.
+  Its homepage is now "what Northbridge sees": live audit feed, AI spend by
+  campaign (audit_log ⨝ workfront_requests), the restricted registry (field
+  names and term *counts*, never values), and a button that calls the API
+  without a token to show the 401.
+- It reads the DB directly because it *is* the customer side. Public only for
+  the demo; production would put it behind Northbridge SSO.
+
+## 15. Gateway features that carry the story (inspired by the Bedrock scenario brief)
+- **Bedrock first**: `order: ['bedrock','anthropic']`. Northbridge is an AWS
+  shop; inference can count against their AWS commitment. Verified: every run
+  served by Bedrock.
+- **Model switch + simulated outage**: client picks from a fixed allowlist (no
+  arbitrary model strings on a public route). The outage requests an
+  unresolvable model ID, which is what `gateway.models` fails over on.
+  Verified on production: Sonnet (unreachable) → Haiku @ Bedrock.
+- **Served model from routing metadata**: after a fallback `response.modelId`
+  still echoes the requested ID, so the panel and audit read
+  `providerMetadata.gateway.routing.modelAttempts` instead.
+- **Cost per run** = sum of per-step `gatewayCost` (inference + tag-reporting
+  fee). Stored in `audit_log.cost_usd` so Finance joins cost to campaign inside
+  the customer DB. Gateway calls are also tagged `workfront:<id>` (reporting
+  fee ~$0.000075/tag/request, visible in the panel).
+- Campaign isn't known until the first tool call, so it isn't a gateway tag;
+  the DB join covers it without an extra pre-fetch.
+
+## 16. Prompt: shorter excerpts, drop-in rewrites
+- Excerpts must be the shortest identifying phrase and rewrites must be
+  drop-in replacements, so "Apply fix" can patch the draft safely. Side effect:
+  more, smaller flags. Accepted; noted in README gaps. Verified that scenario 2
+  goes fail → apply all fixes → pass on production.
