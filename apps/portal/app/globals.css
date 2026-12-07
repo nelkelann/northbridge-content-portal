@@ -1,1 +1,47 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Side identity colours, validated (dataviz validator) on the #0f172a panel surface. */
+  --color-vercel: #3987e5;
+  --color-northbridge: #d95926;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgb(57 135 229 / 0.16), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgb(217 89 38 / 0.10), transparent 60%),
+    #020617;
+  min-height: 100vh;
+}
+
+@keyframes flow {
+  from { background-position: 0 0; }
+  to { background-position: 0 24px; }
+}
+.flow-line {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.35) 50%, transparent 50%);
+  background-size: 1px 8px;
+  animation: flow 0.8s linear infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.35s ease-out both; }
+
+@keyframes pulse-mark {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0); }
+  50% { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.25); }
+}
+.pulse-mark { animation: pulse-mark 1s ease-in-out 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-line, .rise, .pulse-mark { animation: none; }
+}
