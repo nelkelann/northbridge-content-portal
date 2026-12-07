@@ -16,6 +16,12 @@ export default function Home() {
             <div className="text-[11px] text-slate-500">Content supply chain · prototype</div>
           </div>
           <div className="ml-auto flex items-center gap-2 text-xs">
+            <a
+              href="/story.html"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-slate-300 ring-1 ring-white/15 transition hover:bg-white/10"
+            >
+              Story deck
+            </a>
             <span className="hidden items-center gap-1.5 rounded-full bg-vercel/10 px-2.5 py-1 text-sky-200 ring-1 ring-vercel/30 sm:inline-flex">
               <span className="size-1.5 rounded-full bg-vercel" /> Hosted on Vercel
             </span>

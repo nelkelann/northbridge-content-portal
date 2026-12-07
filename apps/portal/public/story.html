@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Northbridge Capital · Governed AI for the content supply chain</title>
+<link rel="icon" href="/icon.svg" />
+<style>
+  /* Self-contained deck: no external assets. Keys: ← → / Space, Home/End, F = fullscreen. */
+  :root {
+    --bg: #020617;
+    --panel: #0f172a;
+    --line: rgb(255 255 255 / 0.1);
+    --ink: #f1f5f9;
+    --ink-2: #cbd5e1;
+    --ink-3: #94a3b8;
+    --ink-4: #64748b;
+    --vercel: #3987e5;      /* validated pair on #0f172a (dataviz validator, CVD ΔE 26.8) */
+    --northbridge: #d95926;
+    --good: #34d399;
+    --bad: #fb7185;
+    --warn: #fcd34d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    background:
+      radial-gradient(1100px 600px at 0% -10%, rgb(57 135 229 / 0.16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgb(217 89 38 / 0.10), transparent 60%),
+      var(--bg);
+  }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* ---------- chrome ---------- */
+  .top {
+    position: fixed; inset: 0 0 auto 0; height: 52px; display: flex; align-items: center; gap: 14px;
+    padding: 0 28px; z-index: 10; border-bottom: 1px solid var(--line); background: rgb(2 6 23 / 0.7); backdrop-filter: blur(8px);
+  }
+  .logo { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 10px; font-weight: 900;
+    background: linear-gradient(135deg, #38bdf8, #4f46e5); }
+  .top .title { font-size: 13px; font-weight: 600; }
+  .top .title span { color: var(--ink-4); font-weight: 400; margin-left: 6px; }
+  .parts { margin-left: auto; display: flex; gap: 6px; }
+  .part { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px;
+    color: var(--ink-4); border: 1px solid var(--line); cursor: pointer; background: none; }
+  .part.on { color: var(--ink); border-color: rgb(255 255 255 / .35); background: rgb(255 255 255 / .06); }
+  .progress { position: fixed; left: 0; right: 0; top: 52px; height: 2px; background: rgb(255 255 255 / .05); z-index: 10; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--vercel), var(--northbridge)); transition: width .3s; }
+  .nav { position: fixed; right: 24px; bottom: 20px; display: flex; gap: 8px; align-items: center; z-index: 10; color: var(--ink-4); font-size: 12px; }
+  .nav button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgb(255 255 255 / .04);
+    color: var(--ink-2); cursor: pointer; font-size: 15px; }
+  .nav button:hover { background: rgb(255 255 255 / .09); }
+  .hint { position: fixed; left: 28px; bottom: 22px; font-size: 11px; color: var(--ink-4); z-index: 10; }
+
+  /* ---------- slides ---------- */
+  .slide { position: absolute; inset: 54px 0 0 0; display: none; overflow-y: auto; padding: 48px 7vw 80px; }
+  .slide.on { display: block; animation: in .35s ease-out both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide.on { animation: none; } }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: #7dd3fc; }
+  .kicker.nb { color: #fdba74; }
+  h1 { font-size: clamp(34px, 4.6vw, 60px); line-height: 1.04; letter-spacing: -.025em; margin: 10px 0 0; }
+  h2 { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 0; }
+  h3 { font-size: 16px; margin: 0; }
+  .lede { font-size: clamp(16px, 1.45vw, 20px); line-height: 1.55; color: var(--ink-2); max-width: 860px; margin-top: 16px; }
+  .muted { color: var(--ink-3); }
+  .grad { background: linear-gradient(90deg, #fff, #bae6fd 55%, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grid { display: grid; gap: 14px; margin-top: 28px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); background: rgb(15 23 42 / .75); border-radius: 16px; padding: 18px 20px; }
+  .card p { margin: 8px 0 0; color: var(--ink-3); font-size: 14.5px; line-height: 1.5; }
+  .card.v { border-color: rgb(57 135 229 / .35); background: rgb(57 135 229 / .07); }
+  .card.n { border-color: rgb(217 89 38 / .35); background: rgb(217 89 38 / .07); }
+  .label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4); font-weight: 600; }
+  .stat { font-size: 34px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .ic { width: 20px; height: 20px; flex: none; }
+  ul.clean { list-style: none; padding: 0; margin: 10px 0 0; }
+  ul.clean li { display: flex; gap: 10px; padding: 6px 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  .rule { margin-top: 30px; border: 1px solid rgb(255 255 255 / .18); border-radius: 18px; padding: 22px 26px;
+    background: linear-gradient(90deg, rgb(57 135 229 / .12), rgb(217 89 38 / .10)); font-size: clamp(18px, 1.8vw, 24px); line-height: 1.45; }
+  .rule b.v { color: #93c5fd; } .rule b.n { color: #fdba74; }
+
+  /* trade-off cards */
+  .to h3 { display: flex; align-items: center; gap: 8px; }
+  .to .row { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; margin-top: 10px; font-size: 13.5px; line-height: 1.45; }
+  .to .row dt { color: var(--ink-4); text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; padding-top: 2px; }
+  .to .row dd { margin: 0; color: var(--ink-2); }
+  .to .row dd.cost { color: #fecdd3; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 15px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4); font-weight: 600; padding: 0 12px 10px; }
+  td { padding: 12px; border-top: 1px solid var(--line); color: var(--ink-2); vertical-align: top; line-height: 1.45; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  .ok { color: var(--good); font-weight: 700; }
+
+  /* show slide */
+  .launch { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 14px; text-decoration: none; font-weight: 600; font-size: 16px; color: #fff; }
+  .btn.v { background: linear-gradient(90deg, #0ea5e9, #6366f1); box-shadow: 0 10px 40px -12px rgb(56 189 248 / .6); }
+  .btn.n { background: rgb(217 89 38 / .18); border: 1px solid rgb(217 89 38 / .5); color: #fed7aa; }
+  .beats { counter-reset: b; display: grid; gap: 10px; margin-top: 26px; }
+  .beat { counter-increment: b; display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 16px; background: rgb(15 23 42 / .6); }
+  .beat::before { content: counter(b); width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    background: rgb(255 255 255 / .07); color: var(--ink-2); }
+  .beat b { color: var(--ink); } .beat span { color: var(--ink-3); font-size: 14px; }
+  .beat .proves { font-size: 12px; color: var(--ink-4); text-align: right; max-width: 260px; }
+
+  /* charts */
+  .bar { display: flex; height: 26px; margin-top: 14px; }
+  .bar > i { display: block; height: 100%; }
+  .bar > i + i { margin-left: 2px; }                 /* 2px surface gap between segments */
+  .bar > i:first-child { border-radius: 4px 0 0 4px; }
+  .bar > i:last-child { border-radius: 0 4px 4px 0; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 12px; height: 10px; border-radius: 3px; display: inline-block; }
+  .hbar { display: grid; grid-template-columns: 150px 1fr 92px; gap: 12px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .hbar .track { height: 14px; background: rgb(255 255 255 / .05); }
+  .hbar .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--vercel); }
+  .hbar .val { text-align: right; font-family: ui-monospace, Menlo, monospace; color: var(--ink-2); }
+
+  /* architecture svg text */
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; }
+  .phase { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .phase:first-of-type { border-top: 0; }
+  .phase .when { font-weight: 700; color: var(--ink); } .phase .when small { display: block; color: var(--ink-4); font-weight: 400; font-size: 12px; margin-top: 2px; }
+  .phase ul { margin: 0; padding-left: 18px; color: var(--ink-2); line-height: 1.6; font-size: 15px; }
+  .foot { margin-top: 28px; font-size: 12px; color: var(--ink-4); }
+
+  @media print {
+    body { overflow: visible; } .top, .progress, .nav, .hint { display: none; }
+    .slide { display: block !important; position: static; page-break-after: always; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">NB</div>
+  <div class="title">Northbridge Capital <span>Governed AI for the content supply chain</span></div>
+  <nav class="parts" aria-label="Sections">
+    <button class="part" data-go="tell1">1 · Tell</button>
+    <button class="part" data-go="show">2 · Show</button>
+    <button class="part" data-go="tell2">3 · Tell</button>
+  </nav>
+</header>
+<div class="progress"><i id="bar"></i></div>
+
+<!-- ============================== TELL 1 ============================== -->
+
+<section class="slide" data-part="tell1" id="s-title">
+  <div class="wrap" style="padding-top:6vh">
+    <div class="kicker">Solution design · prototype walkthrough</div>
+    <h1 class="grad">Governed AI for Northbridge&rsquo;s<br/>content supply chain</h1>
+    <p class="lede">An AI compliance pre-check that runs on Vercel, while every piece of restricted data, every entitlement decision and every regulatory record stays inside Northbridge&rsquo;s cloud.</p>
+    <div class="grid g3" style="max-width:900px">
+      <div class="card"><div class="label">Part 1 · Tell</div><p style="color:var(--ink-2)">The customer, the problem, where Vercel fits, the trade-offs.</p></div>
+      <div class="card"><div class="label">Part 2 · Show</div><p style="color:var(--ink-2)">Live, on public URLs: four scenarios, failover, the customer&rsquo;s side.</p></div>
+      <div class="card"><div class="label">Part 3 · Tell</div><p style="color:var(--ink-2)">What we proved, the numbers, what I&rsquo;d change, the path to production.</p></div>
+    </div>
+    <p class="foot">All customer names, figures and rules are fictional. Prototype, not legal or regulatory advice.</p>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-customer">
+  <div class="wrap">
+    <div class="kicker nb">The customer</div>
+    <h2>Northbridge Capital</h2>
+    <p class="lede">A large, regulated asset manager. Marketing produces thousands of fund communications a year (investor emails, social posts, landing pages, factsheets) through a content supply chain run on Adobe Workfront.</p>
+    <div class="grid g4">
+      <div class="card"><div class="label">Front end</div><div class="stat" style="font-size:22px">Content portal</div><p>Already hosted on Vercel. Writers start and track work here.</p></div>
+      <div class="card n"><div class="label">Systems of record</div><div class="stat" style="font-size:22px">AWS</div><p>Workfront data, entitlements, regulatory records, private APIs. Committed AWS spend.</p></div>
+      <div class="card"><div class="label">Control gate</div><div class="stat" style="font-size:22px">Formal review</div><p>Every financial promotion is reviewed by Compliance before release.</p></div>
+      <div class="card"><div class="label">Stakeholders</div><div class="stat" style="font-size:22px">4 teams</div><p>Marketing (speed), Compliance (control), Finance (cost), Risk (resilience).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-problem">
+  <div class="wrap">
+    <div class="kicker nb">The problem</div>
+    <h2>Review is the bottleneck, and the reasons are predictable</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Today</h3>
+        <ul class="clean">
+          <li>✍️ Writer drafts in Workfront → queues for formal compliance review.</li>
+          <li>🔁 Most rejections are for the same few reasons: guaranteed-return language, unsubstantiated superlatives, missing risk warnings, naming clients without consent.</li>
+          <li>⏳ Each round trip costs days and reviewer time on issues a machine could catch.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Why they haven&rsquo;t just &ldquo;added AI&rdquo;</h3>
+        <ul class="clean">
+          <li>🔒 <span><b>Data can&rsquo;t leave.</b> Client names, mandates and embargoed performance (potential MNPI) must not reach a model or a vendor front end.</span></li>
+          <li>📜 <span><b>The record is theirs.</b> Every AI-assisted check must be auditable in Northbridge&rsquo;s own systems.</span></li>
+          <li>☁️ <span><b>AWS-committed.</b> They want to use Bedrock and keep data-placement decisions.</span></li>
+          <li>💷 <span><b>Finance</b> can&rsquo;t attribute AI cost; <b>Risk</b> wants no single-model dependency.</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:24px"><b style="color:var(--ink)">Goal:</b> catch the predictable problems <i>before</i> formal review, without moving a single restricted value out of their cloud.</p>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-rule">
+  <div class="wrap">
+    <div class="kicker">The design rule</div>
+    <h2>Split ownership along one line</h2>
+    <div class="rule">
+      <b class="v">Vercel owns</b> presentation, orchestration and the AI experience.<br/>
+      <b class="n">Northbridge owns</b> data, entitlements and regulatory records.
+    </div>
+    <div class="grid g3">
+      <div class="card v"><h3>Browser → Vercel only</h3><p>The writer&rsquo;s browser never calls Northbridge systems or a model directly.</p></div>
+      <div class="card v"><h3>Vercel → API only</h3><p>The portal calls Northbridge&rsquo;s API layer over HTTPS with a token. Never their database.</p></div>
+      <div class="card n"><h3>Enforced by configuration</h3><p>The portal project has <b>no database credentials at all</b>. It couldn&rsquo;t break the rule if it tried.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-arch">
+  <div class="wrap">
+    <div class="kicker">Where Vercel fits</div>
+    <h2>One pre-check, four hops across the boundary</h2>
+    <svg viewBox="0 0 1180 470" role="img" aria-label="Architecture: browser to Vercel portal; portal calls Northbridge API for redaction, request context, rules and audit; model calls go through AI Gateway to Bedrock" style="width:100%;margin-top:18px">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+        <marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d95926"/></marker>
+        <marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3987e5"/></marker>
+      </defs>
+      <!-- zones -->
+      <rect x="0" y="40" width="150" height="250" rx="16" fill="rgb(255 255 255 / .03)" stroke="rgb(255 255 255 / .12)"/>
+      <text x="75" y="28" text-anchor="middle" fill="#94a3b8" font-size="12" letter-spacing="2">BROWSER</text>
+      <rect x="190" y="40" width="430" height="250" rx="16" fill="rgb(57 135 229 / .07)" stroke="rgb(57 135 229 / .45)"/>
+      <text x="405" y="28" text-anchor="middle" fill="#93c5fd" font-size="12" letter-spacing="2">VERCEL</text>
+      <rect x="760" y="40" width="420" height="250" rx="16" fill="rgb(217 89 38 / .07)" stroke="rgb(217 89 38 / .5)"/>
+      <text x="970" y="28" text-anchor="middle" fill="#fdba74" font-size="12" letter-spacing="2">NORTHBRIDGE CLOUD (AWS)</text>
+      <!-- boundary -->
+      <line x1="690" y1="20" x2="690" y2="300" stroke="rgb(255 255 255 / .35)" stroke-dasharray="6 6"/>
+      <text x="690" y="318" text-anchor="middle" fill="#94a3b8" font-size="11">boundary · HTTPS + bearer token</text>
+      <!-- boxes -->
+      <rect x="20" y="130" width="110" height="70" rx="12" fill="#0f172a" stroke="rgb(255 255 255 / .2)"/>
+      <text x="75" y="162" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Writer</text>
+      <text x="75" y="181" text-anchor="middle" fill="#94a3b8" font-size="11">portal UI</text>
+      <rect x="215" y="70" width="180" height="80" rx="12" fill="#0f172a" stroke="rgb(57 135 229 / .6)"/>
+      <text x="305" y="102" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Next.js portal</text>
+      <text x="305" y="122" text-anchor="middle" fill="#94a3b8" font-size="11">streams each hop live</text>
+      <rect x="215" y="180" width="380" height="90" rx="12" fill="#0f172a" stroke="rgb(57 135 229 / .6)"/>
+      <text x="405" y="210" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Vercel Function · AI SDK</text>
+      <text x="405" y="230" text-anchor="middle" fill="#94a3b8" font-size="11">tool-calling loop · zod structured output</text>
+      <text x="405" y="248" text-anchor="middle" fill="#94a3b8" font-size="11">code guardrails · audit write</text>
+      <rect x="785" y="70" width="370" height="80" rx="12" fill="#0f172a" stroke="rgb(217 89 38 / .7)"/>
+      <text x="970" y="100" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Northbridge API layer</text>
+      <text x="970" y="120" text-anchor="middle" fill="#94a3b8" font-size="11">auth · redaction registry · audit writer</text>
+      <text x="970" y="137" text-anchor="middle" fill="#64748b" font-size="10.5">(real design: API Gateway + Lambda)</text>
+      <rect x="785" y="185" width="370" height="85" rx="12" fill="#0f172a" stroke="rgb(217 89 38 / .7)"/>
+      <text x="970" y="214" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Postgres (system of record)</text>
+      <text x="970" y="234" text-anchor="middle" fill="#94a3b8" font-size="11">Workfront requests · rules library</text>
+      <text x="970" y="251" text-anchor="middle" fill="#94a3b8" font-size="11">restricted registry · audit_log (incl. cost)</text>
+      <!-- AI gateway -->
+      <rect x="215" y="360" width="380" height="80" rx="12" fill="#0f172a" stroke="rgb(57 135 229 / .6)"/>
+      <text x="405" y="390" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Vercel AI Gateway</text>
+      <text x="405" y="410" text-anchor="middle" fill="#94a3b8" font-size="11">OIDC · model fallback · cost + tags</text>
+      <text x="405" y="427" text-anchor="middle" fill="#94a3b8" font-size="11">provider order: bedrock → anthropic</text>
+      <rect x="785" y="360" width="370" height="80" rx="12" fill="#0f172a" stroke="rgb(217 89 38 / .7)"/>
+      <text x="970" y="392" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">Amazon Bedrock (preferred)</text>
+      <text x="970" y="412" text-anchor="middle" fill="#94a3b8" font-size="11">Anthropic / Google as fallback</text>
+      <!-- arrows -->
+      <path d="M130 165 L213 112" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+      <path d="M305 150 L305 178" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+      <path d="M595 192 L783 92" stroke="#d95926" stroke-width="2" fill="none" marker-end="url(#ahn)"/>
+      <path d="M595 214 L783 106" stroke="#d95926" stroke-width="2" fill="none" marker-end="url(#ahn)"/>
+      <path d="M595 236 L783 120" stroke="#d95926" stroke-width="2" fill="none" marker-end="url(#ahn)"/>
+      <path d="M595 258 L783 134" stroke="#d95926" stroke-width="2" fill="none" marker-end="url(#ahn)"/>
+      <path d="M970 150 L970 183" stroke="#d95926" stroke-width="1.6" fill="none" marker-end="url(#ahn)"/>
+      <path d="M405 270 L405 358" stroke="#3987e5" stroke-width="2" fill="none" marker-end="url(#ahv)"/>
+      <path d="M595 400 L783 400" stroke="#3987e5" stroke-width="2" fill="none" marker-end="url(#ahv)"/>
+      <rect x="588" y="272" width="204" height="22" rx="11" fill="#020617" stroke="rgb(217 89 38 / .5)"/><text x="690" y="287" text-anchor="middle" fill="#fdba74" font-size="11.5">① redact ② context ③ rules ④ audit</text>
+      <text x="418" y="318" fill="#93c5fd" font-size="11.5">redacted text only</text>
+      <text x="690" y="392" text-anchor="middle" fill="#93c5fd" font-size="11.5">inference</text>
+    </svg>
+    <div class="grid g4" style="margin-top:8px">
+      <div class="card"><div class="label">① Redact</div><p>Draft is cleaned <b>inside</b> Northbridge&rsquo;s API. The restricted list never leaves.</p></div>
+      <div class="card"><div class="label">② Context (tool)</div><p>Workfront record returned with restricted fields already stripped.</p></div>
+      <div class="card"><div class="label">③ Rules (tool)</div><p>Approved-language rules read per request, never copied to Vercel.</p></div>
+      <div class="card"><div class="label">④ Audit</div><p>Their API writes the record: model, provider, cost, what was withheld.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-vercel">
+  <div class="wrap">
+    <div class="kicker">What Vercel brings</div>
+    <h2>Each product maps to a stakeholder need</h2>
+    <table>
+      <thead><tr><th style="width:24%">Vercel capability</th><th style="width:38%">What it does here</th><th>Who it serves</th></tr></thead>
+      <tbody>
+        <tr><td>Next.js + Vercel Functions</td><td>Portal UI; streaming orchestration that shows every boundary hop live</td><td>Marketing: fast, clear feedback</td></tr>
+        <tr><td>AI SDK</td><td>Tool-calling loop over Northbridge&rsquo;s API; zod-validated structured output (flags, rewrites, verdict)</td><td>Compliance: rule-cited, machine-checkable results</td></tr>
+        <tr><td>AI Gateway: routing</td><td>Bedrock-first provider order; model fallback; switch models with a string</td><td>Risk: no single-model dependency · IT: keep the AWS commitment</td></tr>
+        <tr><td>AI Gateway: spend</td><td>Cost on every call, tagged by Workfront request, stored in their audit log</td><td>Finance: cost per check, per campaign</td></tr>
+        <tr><td>Vercel OIDC</td><td>Authenticates to AI Gateway with no stored API key</td><td>Security: no long-lived AI secret</td></tr>
+        <tr><td>Marketplace (Neon)</td><td>Stands in for their database; attached <b>only</b> to the customer-API project</td><td>Everyone: the boundary is configuration, not convention</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-stays">
+  <div class="wrap">
+    <div class="kicker nb">What stays with Northbridge</div>
+    <h2>Vercel augments. It doesn&rsquo;t take custody.</h2>
+    <div class="grid g3">
+      <div class="card n"><h3>Data &amp; entitlements</h3><p>Workfront records, the rules library, and the restricted-data registry (fields <i>and</i> terms). Redaction runs where the data lives.</p></div>
+      <div class="card n"><h3>The regulatory record</h3><p><code>audit_log</code> in their DB, written by their API: original-draft hash, what the model saw, model, provider, tokens, cost, attempts.</p></div>
+      <div class="card n"><h3>Cloud commitments</h3><p>Claude served through <b>Amazon Bedrock</b> first. Data-placement decisions and AWS spend stay intact.</p></div>
+    </div>
+    <p class="lede" style="margin-top:26px">The seam is <b style="color:var(--ink)">one authenticated HTTP contract</b>: four endpoints. Swapping the prototype API for the real AWS one is a URL and an auth change.</p>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-tradeoffs">
+  <div class="wrap">
+    <div class="kicker">Trade-offs I made</div>
+    <h2>Deliberate choices, and what each one costs</h2>
+    <div class="grid g3">
+      <div class="card to"><h3>🔀 Separate API, not direct DB</h3><dl class="row">
+        <dt>Instead of</dt><dd>Portal reads Postgres directly</dd>
+        <dt>Because</dt><dd>Entitlements and redaction must run with the data</dd>
+        <dt>Costs</dt><dd class="cost">An extra hop: ≈2–6% of run time</dd></dl></div>
+      <div class="card to"><h3>🧹 Redact at source</h3><dl class="row">
+        <dt>Instead of</dt><dd>Redacting in the portal, or a prompt instruction</dd>
+        <dt>Because</dt><dd>Portal-side means shipping the client list to Vercel; prompts still <i>show</i> the model the data</dd>
+        <dt>Costs</dt><dd class="cost">Literal matching misses paraphrases</dd></dl></div>
+      <div class="card to"><h3>🛠️ Tool calling, not prefetch</h3><dl class="row">
+        <dt>Instead of</dt><dd>Fetching context and rules before one model call</dd>
+        <dt>Because</dt><dd>Extensible; tools are the only path to customer data</dd>
+        <dt>Costs</dt><dd class="cost">3 model calls per run, not 1</dd></dl></div>
+      <div class="card to"><h3>🔑 Shared token (for now)</h3><dl class="row">
+        <dt>Instead of</dt><dd>OIDC federated into AWS IAM</dd>
+        <dt>Because</dt><dd>Proves an authenticated boundary in a prototype</dd>
+        <dt>Costs</dt><dd class="cost">A long-lived secret. First production change</dd></dl></div>
+      <div class="card to"><h3>☁️ Bedrock first, not Bedrock only</h3><dl class="row">
+        <dt>Instead of</dt><dd>Pinning to Bedrock</dd>
+        <dt>Because</dt><dd>Keeps AWS commitment <i>and</i> provider failover</dd>
+        <dt>Costs</dt><dd class="cost">Degraded Bedrock → Anthropic direct</dd></dl></div>
+      <div class="card to"><h3>🧠 Model proposes, code decides</h3><dl class="row">
+        <dt>Instead of</dt><dd>Trusting the model&rsquo;s verdict</dd>
+        <dt>Because</dt><dd>Verdict recomputed from severities; fails closed without rules</dd>
+        <dt>Costs</dt><dd class="cost">Catches inconsistency, not omissions</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell1" id="s-agenda">
+  <div class="wrap">
+    <div class="kicker">Up next · the demo</div>
+    <h2>What you&rsquo;re about to see, and what each part proves</h2>
+    <div class="beats">
+      <div class="beat"><div><b>Clean email passes</b> <span>— watch the live boundary trace</span></div><div class="proves">Tool calls into their API, typed result</div></div>
+      <div class="beat"><div><b>Guaranteed returns fail → one-click fixes → pass</b></div><div class="proves">Useful to writers, not just a red light</div></div>
+      <div class="beat"><div><b>A restricted client name in the draft</b> <span>— see what the model actually received</span></div><div class="proves">Restricted data never reaches the model</div></div>
+      <div class="beat"><div><b>Northbridge&rsquo;s side</b> <span>— audit feed, spend by campaign, 401 without a token</span></div><div class="proves">The boundary is real from their side</div></div>
+      <div class="beat"><div><b>Switch models, then simulate an outage</b></div><div class="proves">Flexibility, failover, cost visibility</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SHOW ============================== -->
+
+<section class="slide" data-part="show" id="s-show">
+  <div class="wrap" style="padding-top:4vh">
+    <div class="kicker">Part 2 · Show</div>
+    <h1>Live demo</h1>
+    <p class="lede">Everything runs on public URLs, with no login. The portal is the writer&rsquo;s view on Vercel; the console is Northbridge&rsquo;s view of the same activity.</p>
+    <div class="launch">
+      <a class="btn v" href="https://northbridge-portal-three.vercel.app" target="_blank" rel="noreferrer">▶ Open the portal (Vercel)</a>
+      <a class="btn n" href="https://northbridge-api-lime.vercel.app" target="_blank" rel="noreferrer">⬢ Open Northbridge&rsquo;s console</a>
+    </div>
+    <div class="grid g4" style="margin-top:34px">
+      <div class="card"><div class="label">01</div><p style="color:var(--ink-2)">Clean email → <b class="ok">pass</b></p></div>
+      <div class="card"><div class="label">02</div><p style="color:var(--ink-2)">Guarantees → <b style="color:var(--bad)">fail</b> → apply fixes → <b class="ok">pass</b></p></div>
+      <div class="card"><div class="label">04</div><p style="color:var(--ink-2)">Restricted client → <b>Model&rsquo;s view</b></p></div>
+      <div class="card"><div class="label">Console</div><p style="color:var(--ink-2)">Audit feed · spend · <b>401</b></p></div>
+    </div>
+    <p class="foot">Then: model switch (Sonnet → Haiku) and “Simulate primary outage”. Press → when you&rsquo;re back.</p>
+  </div>
+</section>
+
+<!-- ============================== TELL 2 ============================== -->
+
+<section class="slide" data-part="tell2" id="s-proved">
+  <div class="wrap">
+    <div class="kicker">Part 3 · Tell</div>
+    <h2>What we just proved</h2>
+    <table>
+      <thead><tr><th style="width:30%">Outcome</th><th style="width:46%">Evidence you saw</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Restricted data never reaches the model</td><td>Black bars in <b>Model&rsquo;s view</b>; fields withheld in the trace</td><td class="ok">✓ Proven</td></tr>
+        <tr><td>Portal can&rsquo;t touch the database</td><td>No DB credentials on the portal; <b>401</b> without a token</td><td class="ok">✓ Proven</td></tr>
+        <tr><td>Every check is a regulatory record</td><td>Audit receipt # in the portal = live row in their console</td><td class="ok">✓ Proven</td></tr>
+        <tr><td>Model flexibility without code changes</td><td>Sonnet ↔ Haiku ↔ Gemini from a dropdown (Gemini served via Google Vertex)</td><td class="ok">✓ Proven</td></tr>
+        <tr><td>Resilience through failover</td><td>Simulated outage → Haiku served via Bedrock, attempt chain recorded</td><td class="ok">✓ Proven</td></tr>
+        <tr><td>Cost per check and per campaign</td><td>Cost tile per run; spend by campaign in <i>their</i> DB</td><td class="ok">✓ Proven</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-part="tell2" id="s-numbers">
+  <div class="wrap">
+    <div class="kicker">By the numbers</div>
+    <h2>Measured on production</h2>
+    <div class="grid g4">
+      <div class="card"><div class="label">Claude runs via Bedrock</div><div class="stat">16 / 16</div><p>incl. 3 served after a simulated outage (fallback)</p></div>
+      <div class="card"><div class="label">Cost per check · Sonnet</div><div class="stat">$0.025</div><p>avg; range $0.018–0.032</p></div>
+      <div class="card"><div class="label">Cost per check · Haiku</div><div class="stat">$0.002</div><p>~12× cheaper; same 6 flags on scenario 2</p></div>
+      <div class="card"><div class="label">10k checks / month</div><div class="stat">~$250</div><p>Sonnet; ~$21 on Haiku, before caching</p></div>
+    </div>
+    <p class="lede" style="font-size:15px;margin-top:14px">Surprise worth knowing: <b style="color:var(--ink)">Gemini 3.5 Flash</b> on the same draft cost <b style="color:var(--ink)">$0.049</b> and took 19 s, twice Sonnet&rsquo;s cost. List price per token doesn&rsquo;t predict cost per task, which is why cost is measured on every run.</p>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3>Where one run&rsquo;s time goes</h3>
+        <p>Representative run, 12.7 s end to end</p>
+        <div class="bar" role="img" aria-label="Model loop about 98 percent, Northbridge API hops about 2 percent">
+          <i style="width:98%;background:var(--vercel)"></i><i style="width:2%;background:var(--northbridge)"></i>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--vercel)"></i> Model loop via AI Gateway · 12.4 s</span>
+          <span><i class="sw" style="background:var(--northbridge)"></i> Northbridge API hops · 0.24 s</span>
+        </div>
+        <p style="margin-top:12px">The boundary costs ≈2–6% across runs. Speed is a <b>model</b> question, not an architecture one.</p>
+      </div>
+      <div class="card">
+        <h3>Average end-to-end time by model</h3>
+        <p>Cheaper isn&rsquo;t automatically faster</p>
+        <div class="hbar"><span>Claude Sonnet 5.5</span><span class="track"><i style="width:85%"></i></span><span class="val">10.1 s</span></div>
+        <div class="hbar"><span>Claude Haiku 5.5</span><span class="track"><i style="width:100%"></i></span><span class="val">11.9 s</span></div>
+        <p style="margin-top:12px">Haiku writes longer output here, so it costs 12× less but isn&rsquo;t quicker. The lever for speed is fewer model round trips (see next slide).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell2" id="s-change">
+  <div class="wrap">
+    <div class="kicker">Trade-offs revisited</div>
+    <h2>What I&rsquo;d change before this touches real data</h2>
+    <div class="grid g2">
+      <div class="card to"><h3>1 · Replace the shared token</h3><p>Vercel OIDC tokens federated into AWS IAM: short-lived, scoped to this project and environment, no stored secret. Add private connectivity or static egress IPs.</p></div>
+      <div class="card to"><h3>2 · Fewer model round trips</h3><p>Prefetch the always-needed context and cache the rules library; keep tools for genuine choices. Expect roughly half the tokens and latency.</p></div>
+      <div class="card to"><h3>3 · Deeper redaction, same place</h3><p>Entity detection <i>inside</i> Northbridge&rsquo;s cloud to catch paraphrases, with the registry as the source of truth.</p></div>
+      <div class="card to"><h3>4 · Harden the record</h3><p>Insert-only DB role for <code>audit_log</code>, retention policy, and fail closed when the audit write fails.</p></div>
+      <div class="card to"><h3>5 · Abuse &amp; spend controls</h3><p>SSO on the portal, Firewall rate limits on the AI route, Gateway budgets per environment.</p></div>
+      <div class="card to"><h3>6 · Decide the model on evidence</h3><p>An eval set of historical approved and rejected drafts to measure recall per rule; Haiku may be enough at 12× lower cost.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell2" id="s-path">
+  <div class="wrap">
+    <div class="kicker">Path to production</div>
+    <h2>Three phases, smallest first</h2>
+    <div class="card" style="margin-top:26px">
+      <div class="phase"><div class="when">Phase 1 · Pilot<small>~2–4 weeks</small></div><ul>
+        <li>Stand up the four-endpoint contract in Northbridge&rsquo;s AWS (API Gateway + Lambda + RDS)</li>
+        <li>OIDC → IAM federation; SSO on the portal; Firewall + Gateway budgets</li>
+        <li>One team, one channel (e.g. email), shadow mode next to formal review</li></ul></div>
+      <div class="phase"><div class="when">Phase 2 · Prove value<small>~1–2 months</small></div><ul>
+        <li>Eval set from pilot outcomes; pick the default model on recall and cost</li>
+        <li>Prompt caching + prefetch; entity-detection redaction in their cloud</li>
+        <li>“Send to formal review” as a durable Vercel Workflow with human approve or reject</li></ul></div>
+      <div class="phase"><div class="when">Phase 3 · Scale<small>ongoing</small></div><ul>
+        <li>All channels; Finance reporting from audit_log and Gateway tags</li>
+        <li>Rules and restrictions owned by Compliance as data, with no deploys needed</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="tell2" id="s-close">
+  <div class="wrap" style="padding-top:6vh">
+    <div class="kicker">In one line</div>
+    <h1 class="grad" style="max-width:1000px">Vercel took the parts that change fast. Northbridge kept the parts they&rsquo;re accountable for.</h1>
+    <div class="grid g3" style="max-width:1000px">
+      <div class="card v"><div class="label">Vercel</div><p style="color:var(--ink-2)">Experience · orchestration · model choice · routing · cost visibility</p></div>
+      <div class="card n"><div class="label">Northbridge</div><p style="color:var(--ink-2)">Data · entitlements · redaction · the regulatory record · AWS commitment</p></div>
+      <div class="card"><div class="label">Proposed next step</div><p style="color:var(--ink-2)">A 2–4 week pilot on one channel, in shadow mode, against their real AWS API.</p></div>
+    </div>
+    <p class="lede" style="margin-top:30px">Questions?</p>
+  </div>
+</section>
+
+<div class="hint">← → to navigate · F for fullscreen</div>
+<div class="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const parts = [...document.querySelectorAll(".part")];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    const part = slides[i].dataset.part;
+    parts.forEach((p) => p.classList.toggle("on", p.dataset.go === part));
+    document.getElementById("bar").style.width = `${((i + 1) / slides.length) * 100}%`;
+    document.getElementById("count").textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+    slides[i].scrollTop = 0;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  document.getElementById("prev").onclick = () => show(i - 1);
+  document.getElementById("next").onclick = () => show(i + 1);
+  parts.forEach((p) => (p.onclick = () => show(slides.findIndex((s) => s.dataset.part === p.dataset.go))));
+  window.addEventListener("hashchange", () => { const n = (parseInt(location.hash.slice(1), 10) || 1) - 1; if (n !== i) show(n); });
+  show(i);
+</script>
+</body>
+</html>
