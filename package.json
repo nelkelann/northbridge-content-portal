@@ -1,0 +1,10 @@
+{
+  "name": "northbridge-content-portal",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev:portal": "pnpm --filter portal dev",
+    "dev:api": "pnpm --filter northbridge-api dev",
+    "build": "pnpm -r build"
+  }
+}
