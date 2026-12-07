@@ -2,7 +2,7 @@
 
 Read this aloud while presenting **https://northbridge-portal-three.vercel.app/story.html**.
 
-About **30–35 minutes**. *Italic lines in brackets* are cues for you; don't read them. **Bold** marks the phrases to stress.
+It takes about **35–40 minutes**. *Italic lines in brackets* are cues for you, not words to say. **Bold** marks the phrases to stress.
 
 Full-length version: [SCRIPT.md](SCRIPT.md) · Clicks and objections: [BRIEFING.md](BRIEFING.md)
 
@@ -12,17 +12,13 @@ Full-length version: [SCRIPT.md](SCRIPT.md) · Clicks and objections: [BRIEFING.
 
 ### Slide 1 · Title
 
-Thank you for your time today.
+Thank you all for your time today. I want to start with a promise, because everything you'll see in the next half hour is evidence for it. We believe Northbridge can use AI to catch compliance problems **before** a draft reaches your review team, and do it **without a single restricted value leaving your AWS**.
 
-Here's our promise. Northbridge can use AI to catch compliance problems **before** a draft reaches review, **without a single restricted value leaving your AWS**.
+That second half of the sentence isn't small print. It's the principle we built the whole solution around. For a firm like yours, the question was never "can AI read a marketing draft?" Of course it can. The real question is "can AI read a draft **without creating a data, audit or dependency risk** we'd have to explain to our regulator?" That's the question we set out to answer.
 
-That second half isn't small print. It's the principle we built everything around.
+We'll do this in three parts. First, I'll play back what we heard from your teams, what the current process is costing you, and how we'd approach it. Second, I'll show you a **working prototype, live**, not a set of slides. Third, we'll go through the economics using your own numbers, and how we'd prove this safely in your environment.
 
-For a firm like yours, the question was never "can AI read a draft?" It was "can AI read a draft **without** creating a data, audit or dependency risk we'd have to explain to our regulator?" That's the question we set out to answer.
-
-I'll cover three things. First, why this matters and how we'd approach it. Second, a **live demo**: a working prototype, not slides. Third, the economics and how we'd prove it in your environment.
-
-I'll be upfront: at the end, I'll ask you for one thing, **a four-week pilot**. You can judge everything you see against that.
+I'll be upfront about where this is going. At the end, I'm going to ask you for one thing: **a four-week pilot**. So please judge everything you see against that. One quick note: the prototype uses made-up Northbridge data, so the clients, figures and rules are all fictional.
 
 *[Next slide]*
 
@@ -30,45 +26,31 @@ I'll be upfront: at the end, I'll ask you for one thing, **a four-week pilot**. 
 
 ### Slide 2 · What we heard from you
 
-Before I show you anything, I want to check we heard you right. If we've got the problem wrong, nothing after this matters.
+Before I show you anything, I want to make sure we heard you correctly. If we've got the problem wrong, nothing after this slide matters. We spoke to four teams, and each one gave us something they won't compromise on.
 
-We heard four teams, each with a non-negotiable.
+**Marketing** told us that writers wait days for review, and that most drafts come back for the same handful of mistakes. It's not one big failure. It's a steady tax of rework on problems everyone has seen before.
 
-**Marketing** told us writers wait days for review, and most send-backs are for the same few mistakes. It's not one big failure. It's a constant tax of rework.
+**Compliance** told us two things that really come down to one principle. Client names and embargoed performance figures must never be sent to an AI model. And every check must be recorded on **your** systems, not sitting in a vendor's logs somewhere.
 
-**Compliance** told us client names and embargoed performance figures can never go to a model. And every check must be on **your** record, not in a vendor's logs.
+**Technology and Risk** told us your data and your logins stay in AWS, that Bedrock is your preferred way to use AI models, and that you won't depend on a single model. If one AI provider has a bad day, your content shouldn't stop.
 
-**Technology and Risk** told us your data and identity stay in AWS, you prefer Bedrock, and you won't depend on a single model. If one provider has a bad day, your content shouldn't stop.
+**Finance** told us that if AI goes into production, they need to see what it costs, ideally piece by piece and campaign by campaign.
 
-**Finance** told us that if AI goes into production, they need to see what it costs, campaign by campaign.
+What struck us is that only one of those four is really about the AI. The other three are about **control**: who can see what, who keeps the record, and who pays. So we designed a system where the AI has **the least access of anything in it**. Did we get that right?
 
-What struck us is that only one of those is about the AI itself. The rest are about **control**: who can see what, who keeps the record, and who pays.
-
-So we built a system where the model has **the least access of anything in it**.
-
-Did we get that right?
-
-*[Pause. Let them answer. Note any numbers they give you, such as drafts per month and send-back rate, for slide 12.]*
+*[Pause and let them answer. Write down any numbers they mention, like drafts per month or how often drafts come back. You'll use them on slide 12.]*
 
 ---
 
 ### Slide 3 · The cost of standing still
 
-Let me describe the loop as we understand it.
+Let me describe the process as we understand it today. A writer drafts a piece of content against a Workfront request and submits it. It joins the queue for formal compliance review. Quite often it comes back for something predictable: a phrase like "guaranteed returns" or "the best fund in Europe", a missing risk warning, or a client named without permission. The writer fixes it, resubmits, and waits again.
 
-A writer drafts a piece against a Workfront request and submits it. It waits in the review queue. Often it comes back for something predictable: "guaranteed returns", "risk-free", "the best fund in Europe", a missing risk warning, or a client named without permission. The writer fixes it, resubmits, and waits again.
+That loop costs you in four ways. The first is **speed**. Each round trip takes days, and campaign dates slip. The second is **expert time**. Your reviewers are skilled people, and every hour they spend spotting a missing risk warning is an hour they're not spending on the difficult judgement calls that really need them.
 
-That costs you in four ways.
+The third is **consistency**. When different people apply the same rule across different channels, they apply it slightly differently, and that inconsistency is a risk in its own right. The fourth is **momentum**. Your AI plans have been held back, quite rightly, by concerns about data and audit. But while there's no approved way to use AI, there's a real risk that people start using unapproved tools on their own.
 
-**Speed.** Each loop takes days, and campaign dates slip.
-
-**Expert time.** Your reviewers are skilled people. Every hour spent catching a missing risk warning is an hour not spent on the real judgement calls.
-
-**Consistency.** When different people apply the same rule across different channels, they apply it differently. That inconsistency is a risk in itself.
-
-**Momentum.** Your AI plans have been held back, rightly, by data and audit concerns. Meanwhile, there's a real risk that teams start using unapproved AI tools because there's no approved way to do it.
-
-I'm not putting numbers on this slide, because they'd be our guesses about your business. After the demo, we'll use **yours**.
+I'm deliberately not putting numbers on this slide, because any number I picked would be a guess about your business. After the demo, we'll put **your** numbers into a calculator together.
 
 *[Next slide]*
 
@@ -76,27 +58,15 @@ I'm not putting numbers on this slide, because they'd be our guesses about your 
 
 ### Slide 4 · Our approach
 
-Here's the idea in one line.
+Here's our approach, and it fits on one line. **Vercel runs the parts that change fast**: the portal your writers use, the logic that runs each check, and the AI itself. **You keep the parts you're accountable for**: your data, your entitlements, meaning who is allowed to see what, and your regulatory record.
 
-**Vercel runs the parts that change fast**: the portal your writers use, the logic that runs each check, and the AI itself. **You keep the parts you're accountable for**: your data, your entitlements (who is allowed to see what) and your regulatory record.
+That gives us three simple rules. Your writers' browsers **only ever talk to Vercel**, through the portal they already use, so there are no new tools and no direct connections to your systems. Vercel **only talks to your API**, over a secure, password-protected connection. And Vercel **never talks to your database**. Your API is the front door, and your API decides what is allowed to leave.
 
-That gives us three rules.
+This isn't a promise you have to take on trust. It's **how the system is wired**. The Vercel project has no database login at all. Its only settings are the address of your API, a key to call it, and which AI model to use. It doesn't even include the software needed to talk to a database. There's simply nothing there that could reach your data, even by accident.
 
-Your writers' browsers **only talk to Vercel**. No new tools, and no direct calls to your systems or to an AI provider.
+We did consider a simpler design, where the portal reads your database directly. It would have meant fewer moving parts. We rejected it, because the decisions about who can see what should stay **with you**, right next to the data. That choice does have a cost: each check makes a few extra trips across the network to your API. We measured them, and together they add about **2 to 6 percent** to each check. The AI model takes up almost all of the rest.
 
-Vercel **only talks to your API**, over a secure, authenticated connection.
-
-And Vercel **never talks to your database**. Your API is the gate, and your API decides what leaves.
-
-This isn't a promise. It's **how it's wired**. The Vercel project holds no database credentials at all. Its only settings are the address of your API, a key to call it, and which AI model to use. It doesn't even contain the software needed to talk to a database. There is simply nothing there that could reach your data.
-
-We did consider a simpler design, where the portal reads your database directly. We rejected it, because decisions about who can see what must stay **with you**, next to the data.
-
-That choice has a cost, and I'll be specific. Each check makes extra trips across the network to your API. We measured them: together they add about **2 to 6 percent** to each check. The AI model takes the other ninety-plus percent.
-
-One honest note. In today's prototype, both sides sit in one Vercel account. In production, your data lives in **your** AWS account, on a private network with no public address. Vercel never holds the keys, so nobody on our side could hand them over even by mistake.
-
-And because the connection between us is just four simple endpoints, moving from this prototype to your real systems is **a change of address and login**, not a rebuild.
+One honest note. In today's prototype, both sides sit in one Vercel account, so the separation is a setting we chose. In production, your data lives in **your own AWS account**, on a private network with no public address. Vercel never holds the keys, so nobody on our side could hand them over, even by mistake. And because the connection between us is just four simple endpoints, moving from this prototype to your real systems is **a change of address and login**, not a rebuild.
 
 *[Next slide]*
 
@@ -104,29 +74,19 @@ And because the connection between us is just four simple endpoints, moving from
 
 ### Slide 5 · How it works
 
-Let me walk you through one check, step by step. It makes **four calls into your API**.
+Let me walk you through what happens when a writer clicks "check". It's worth going step by step, because the order is where the protection comes from. Each check makes **four calls into your API**.
 
-**First, your API cleans the draft.** It compares the text against a restricted list stored in your database, with client names, embargoed figures and anything Compliance has flagged, and swaps them for placeholders. Only the cleaned text comes back. **Your restricted list never leaves AWS.**
+**First, your API cleans the draft.** Northbridge keeps a list of things that must never leave, like client names and embargoed figures. Your API compares the draft against that list and covers up anything that matches, a bit like using a black marker on a printed page. "Halvorsen Pension Trust" becomes a label that just says "client". Only the cleaned-up copy is sent onward, so **your list of secrets never leaves AWS**.
 
-**Second, the model asks for the Workfront request**, to learn the channel and the audience. Your API removes restricted fields, like the client name, before it answers.
+**Second, the AI asks your API for the Workfront request**, so it knows the channel and the audience. Before answering, your API removes any restricted fields, like the client's name. **Third, the AI asks for your approved-language rules** for that channel. They're read live from your library every time, and never copied anywhere else. **Fourth, once the AI has answered, your API writes the audit record**: which model ran, where it ran, what it cost, and what was hidden.
 
-**Third, the model asks for your approved-language rules** for that channel. They're read live from your rules library, never copied anywhere.
+So the AI **only ever sees the cleaned-up text**. Its requests go through the Vercel AI Gateway, which uses Amazon Bedrock by preference and can switch to a backup model automatically. And the AI doesn't send back an essay. It sends back a **structured answer**: pass or fail, and for each problem, the rule it breaks, the exact words and a suggested rewrite. That structure is what lets us double-check its answer with code and offer one-click fixes.
 
-**Fourth, after the model answers, your API writes the audit record**: which model ran, where it ran, what it cost, and what was withheld.
+We made two design choices here that are worth explaining. The first is **where the covering-up happens**. We could have done it in the portal, but that would mean sending your list of client names to Vercel, which is exactly the leak we're trying to avoid. We could have told the AI "please don't repeat client names", but that still **shows** it the names. Only covering them up inside your API guarantees the AI never sees them.
 
-So the model **only ever sees redacted text**. Its requests go through the Vercel AI Gateway, which prefers Amazon Bedrock and can switch to a backup model automatically.
+The limit today is that it matches **exact words** on the list. If a writer says "our new Norwegian pension client" instead of the name, it won't be caught. In production we'd add smarter detection, still running in **your** cloud. And because the list is just data in your database, **Compliance can add a new name and it takes effect on the very next check**, without any software release.
 
-The model doesn't send back an essay. It sends back a **structured result**: pass or fail, and for each problem, the rule it breaks, the exact words, and a suggested rewrite. That structure is what lets us check the answer with code, offer one-click fixes, and keep a clean record.
-
-There are also some safety limits built in. Each check is capped in how many steps it can take, and every call to your API has a time limit, so a slow system makes the check fail cleanly instead of hanging. And the writer sees each step live as it happens.
-
-Two design choices are worth naming.
-
-**We redact inside your API.** We looked at the alternatives. Redacting in the portal would mean sending your client list to Vercel, which is the very leak we're trying to prevent. Telling the model "don't repeat client names" would still **show** it the names. Only redacting at the source guarantees the model never sees them.
-
-The weakness today is that we match **exact terms**. A paraphrase like "our new Norwegian pension client" could slip through. In production, we'd add smarter detection, still running in **your** cloud. And because the restricted list is data in your database, not code, **Compliance can add a new name and it takes effect on the next check**, with no software release.
-
-**We let the model call tools** to fetch what it needs, instead of sending everything up front. That's more flexible: adding a new check, like "look at the fund factsheet", is just another tool. And it gives one clear, auditable path to your data. The cost is three model calls per check instead of one. Sending the essentials up front would probably cut that roughly in half (that's an estimate), so it's the first thing we'd optimise.
+The second choice is that **the AI fetches what it needs** using these tool calls, rather than us sending it everything up front. That makes it easy to add new checks later, and it gives one clear, auditable path to your data. The cost is three calls to the AI per check instead of one. Sending the basics up front would probably cut that roughly in half (that's our estimate), so it's the first thing we'd optimise.
 
 *[Next slide]*
 
@@ -134,15 +94,15 @@ The weakness today is that we match **exact terms**. A paraphrase like "our new 
 
 ### Slide 6 · What each team gets
 
-Every feature here answers something one of you told us.
+Every feature in this solution exists because one of you asked for it, so let me go team by team.
 
-**Marketing** gets feedback before they submit, not after a reviewer bounces it. Each flag names the exact rule and offers a rewrite they can apply in one click. Missing disclosures are added word for word from your library. And it all happens inside the portal writers already use, so there's no new tool to adopt.
+**Marketing** gets feedback before they submit, not after a reviewer sends the draft back. Each problem names the exact rule it breaks and offers a rewrite they can apply with one click. If a required warning is missing, it can be added word for word from your own library. And it all happens inside the portal your writers already use, so there's no new tool to learn.
 
-**Compliance** keeps control. The rules are yours. The restricted list is yours, and changes take effect immediately. And every check, including failed ones, is written by your system into your audit log.
+**Compliance** keeps full control. The rules live in your database. The list of restricted names is yours, and changes take effect straight away. And every check, including the ones that fail, is written by your own system into your audit log.
 
-**Technology and Risk** get resilience and AWS alignment. Bedrock is the preferred provider. If the main model fails, the system switches to a backup automatically. And there are no AI passwords stored anywhere in the application, because it signs in using short-lived credentials issued by the platform.
+**Technology and Risk** get resilience and AWS alignment. Bedrock is the preferred provider. If the main AI model fails, the system switches to a backup automatically. And there are no AI passwords stored anywhere in the application, because it signs in using short-lived credentials that expire on their own.
 
-**Finance** gets visibility. Every single check has a measured cost, not an estimate, linked to its Workfront request and its campaign, in your own database. You can answer "what did AI cost on this campaign?" from your own records.
+**Finance** gets visibility. Every single check has a measured cost, not an estimate, and it's linked to the Workfront request and its campaign in your own database. So you can answer "what did AI cost on this campaign?" straight from your own records.
 
 *[Next slide]*
 
@@ -150,25 +110,15 @@ Every feature here answers something one of you told us.
 
 ### Slide 7 · Why Vercel
 
-You might fairly ask: why not build this ourselves on Lambda and Bedrock?
+You might fairly ask: why not build all of this ourselves on Lambda and Bedrock? You could. And either way, AWS stays your data platform. Nothing here moves out of AWS. The real question is who builds and maintains the layer **on top**, and what you get for free when that layer is Vercel.
 
-You could. And AWS stays your data platform either way. Nothing here moves out of AWS. The question is who builds and maintains the layer **above** it.
+Think about what that layer involves. To **switch between AI models**, you'd normally write and maintain a separate connection for each provider, plus your own backup logic. With Vercel, it's one connection to many models, and the **backup order is just a setting**. To **track costs**, you'd normally build your own metering. With Vercel, **the cost comes back on every request**, labelled and ready to link to campaigns.
 
-Let me go through what that layer involves.
+The fiddly AI plumbing, like calling tools, checking the shape of answers and retrying, takes a few lines with Vercel's AI SDK, instead of something your team builds from scratch. Your portal is **already on Vercel**, so this appears where your writers already work, rather than in a new application you'd have to build, host and secure. And there's no AI password to store or rotate.
 
-**Choosing and switching models.** Built yourself, every AI provider is a separate integration your team maintains, and backup logic is code you write and test. With Vercel, it's one connection to many models, and **failover is a setting**: an ordered list.
+Now, let me be precise about Bedrock, because it matters for your AWS commitment. In today's prototype, every request does go through Amazon Bedrock, but it runs on **Vercel's own Bedrock account**, not yours. In the pilot, we plug in **your** Bedrock login. From then on, the usage is billed to **your AWS account**, with **no markup** on the AI costs, and it counts toward your AWS commitment. You can even tell the system **never** to fall back to Vercel's account, so every request stays on yours, for a small fee of about twenty cents per thousand requests.
 
-**Cost tracking.** Built yourself, you'd write your own metering for every call. With Vercel, **cost comes back on every request**, along with labels you choose, ready to link to campaigns.
-
-**The AI plumbing.** Calling tools, checking the structure of answers and handling retries takes a few lines with Vercel's AI SDK, instead of a framework your team builds from scratch.
-
-**The writer experience.** Your portal is **already on Vercel**, so this appears where your writers already work, not in a new application you'd have to build, host and secure.
-
-**Security.** There's no AI password to store or rotate.
-
-On Bedrock, let me be precise, because it matters for your AWS commitment. In the prototype, Bedrock runs on **Vercel's** account. In the pilot, we plug in **your** Bedrock credentials. Then the usage bills to **your AWS account**, with **no markup** on the AI costs, and counts toward your commitment. You can also tell the system **never** to fall back to Vercel's account, so every request stays on yours. That costs a small fee, about twenty cents per thousand requests.
-
-There's one choice we'd leave to you. We set Bedrock as **preferred**, not **only**. Preferred means that if Bedrock has a problem, the same model can be served from another provider, so your work doesn't stop. Bedrock-only keeps everything on AWS, but you lose that safety net. It's a trade-off between **where** the AI runs and **how resilient** it is. Either way, it's one line of configuration.
+There's one decision we'd leave to you. We set Bedrock as **preferred**, not **only**. "Preferred" means that if Bedrock has a problem, the same AI model can be served from another provider, so your work doesn't stop. "Only" keeps everything on AWS, but you lose that safety net. It's a trade-off between **where** the AI runs and **how resilient** it is. Either way, it's one line of configuration.
 
 *[Next slide]*
 
@@ -176,37 +126,19 @@ There's one choice we'd leave to you. We set Bedrock as **preferred**, not **onl
 
 ### Slide 8 · Built with your Risk team in the room
 
-I'd rather you hear the gaps from me than find them in your security review.
+I'd rather you hear the gaps from me today than find them in your security review. So here's what's already proven, and what we'd strengthen together in the pilot.
 
-**Here's what's proven today.**
+**Here's what's proven today.** Restricted information is covered up inside your API before the AI sees anything. Vercel has no access to your database, and any call without the right key is **blocked**. Every check is recorded, **including the ones that fail**, because a record that only keeps the successes isn't much of a record. And the AI doesn't get the final word. Code double-checks every answer: if the AI mentions a rule that isn't in your library, it's removed; the pass or fail result is worked out from the problems it found, so it can't contradict itself; and if it never loaded your rules at all, the check **fails safely**.
 
-Restricted data is removed inside your API, before the model sees anything.
+**Here's what we'd strengthen together in the pilot.** The prototype uses a shared password between the portal and your API. That's fine for a demo, but not for production. We'd replace it with **short-lived credentials** that your own AWS security system checks, so there's no long-lived password to manage. We'd connect your Bedrock account. We'd add smarter detection to catch reworded client names, running **in your cloud**. We'd lock the audit log so it can **only be added to**, never changed. And we'd add single sign-on, usage limits and spending budgets.
 
-Vercel has no database access, and any call without the right key is **blocked**.
+A word on the audit record itself. We store a **digital fingerprint** of the original draft, which proves exactly what was checked, together with the covered-up version the AI saw. We deliberately don't store the full original, so we never create a second copy of sensitive information.
 
-Every check is recorded, **including failures**. A record that only captures successes isn't really a record.
+There's one limit I want to be clear about. The code checks catch the AI being **inconsistent**, but they can't catch the AI **missing** something. If it overlooks a problem, nothing will notice. That's exactly why this is a **pre-check** that helps writers, not a replacement for your reviewers, and why the pilot measures how often it misses things.
 
-And the model doesn't get the final say. Code checks every answer. If the model cites a rule that isn't in your library, it's removed. The pass or fail result is worked out from the problems found, so the model can't contradict itself. And if the model never loaded your rules, the check **fails safe**.
+On networking, Vercel offers a range of ways to connect privately to your AWS, from fixed internet addresses you can approve, all the way to a fully private dedicated network. The strongest of those are Enterprise features, so we'd cover that in the commercial conversation.
 
-**Here's what we'd harden together in the pilot.**
-
-The prototype uses a shared password between the portal and your API. That's fine for a demo, not for production. We'd replace it with **short-lived credentials** that your AWS identity system trusts, with nothing long-lived to manage.
-
-We'd connect your Bedrock account, as I mentioned.
-
-We'd add smarter redaction that catches paraphrases, running **in your cloud**.
-
-We'd lock the audit log so it can **only be added to**, never edited. And if the record can't be written, the check would stop rather than continue.
-
-And we'd add single sign-on, usage limits and spending budgets.
-
-On the record itself: we store a **fingerprint** of the original draft, proving exactly what was checked, plus the redacted text the model actually saw. We deliberately don't store the full original, so restricted content isn't copied into a second place.
-
-One limit to be clear about. Our code checks catch **inconsistent** answers, but not **missed** ones. If the model overlooks a problem, code won't notice. That's why this is a **pre-check**, not a replacement for your reviewers, and why the pilot measures how often it misses.
-
-On networking, Vercel offers a range of options for connecting privately to your AWS, from fixed IP addresses you can allow-list to a fully private, dedicated network. The strongest of those are Enterprise features, so we'd include that in the commercial conversation.
-
-And to answer a question you may be thinking: **restricted values never leave your AWS**. The redacted draft does pass through Vercel to the AI model. So we only use models that **keep no data and don't train on it**. And with your Bedrock credentials, the AI runs on your own account.
+And to answer a question you might be thinking: **restricted values never leave your AWS**. The covered-up draft does pass through Vercel to the AI model. So we only use AI models that **keep no data and don't learn from it**. And once your Bedrock account is connected, the AI runs on your own AWS account.
 
 *[Next slide]*
 
@@ -214,9 +146,7 @@ And to answer a question you may be thinking: **restricted values never leave yo
 
 ### Slide 9 · What you're about to see
 
-You're about to see five things. Each one answers one of your non-negotiables.
-
-First, a draft goes in and results come out, and you'll watch it cross into your API live. Second, a draft that fails gets fixed in a couple of clicks. Third, a draft with a confidential client, and exactly what the model received. That's the one I'd ask Compliance to watch most closely. Fourth, your side of the boundary. And fifth, switching models and taking one offline.
+You're about to see five things, and each one answers one of the non-negotiables you gave us. First, a draft goes in and results come out, and you'll watch it cross into your API in real time. Second, a draft that fails gets fixed in a couple of clicks. Third, a draft that names a confidential client, and exactly what the AI received. Compliance, that's the one I'd ask you to watch most closely. Fourth, your side of the boundary. And fifth, switching AI models and then taking one offline.
 
 *[Switch to the browser.]*
 
@@ -226,103 +156,65 @@ First, a draft goes in and results come out, and you'll watch it cross into your
 
 ### Slide 10 · Live demo
 
-This is a working prototype, live on public URLs.
+What you're looking at is a working prototype, running live on the internet. There are two views. The **portal** is what your writers would see, running on Vercel. The **console** is what **you** would see, from inside your own boundary.
 
-There are two views. The **portal** is what your writers see, on Vercel. The **console** is what **you** see, from inside your boundary.
+Across the top of the portal are four example drafts, each linked to a Workfront request. On the right is what we call the **live trace**. Blue is Vercel, orange is your cloud, and the dotted line between them is your boundary. Every time something crosses that line, you'll see it happen, along with how long it took.
 
-Across the top are four example drafts, each linked to a Workfront request. On the right is the **live trace**. Blue is Vercel. Orange is your cloud. The dotted line between them is your boundary. Every time something crosses it, you'll see it, with how long it took.
-
-*[Talk over the trace during every run. Each takes 5 to 15 seconds. Never wait in silence.]*
+*[Talk over the trace while each check runs. It takes 5 to 15 seconds. Don't wait in silence.]*
 
 #### Step 1 · Clean email
 
 *[Click 01 Clean email.]*
 
-This is a quarterly investor email that should pass.
+Let's start with a quarterly email to investors that should pass. Watch the trace on the right. First, your API checks the draft against your restricted list, and there's nothing to cover up. Now the AI starts, and asks your API for the Workfront request: it's an email, for retail investors.
 
-Watch the trace. First, your API checks the draft for restricted content. Nothing found.
-
-Now the model starts, and asks your API for the Workfront request. It's an email, for retail investors.
-
-Then it asks for your rules for email. There are seven: six that apply everywhere, plus one for email.
-
-And now your API records the result.
-
-It **passes**, with no problems. The model didn't guess your rules. It **read them from your library**, through a door you control.
+Then it asks your API for the rules for email. There are seven: six that apply everywhere, plus one just for email. And now your API records the result. It **passes**, with no problems found. The important thing is that the AI didn't guess your rules. It **read them from your library**, through a door you control.
 
 #### Step 2 · Guaranteed returns
 
 *[Click 02 Guaranteed returns.]*
 
-This LinkedIn post promises "guaranteed returns of 7% a year" and calls the fund "a risk-free way to put your cash to work". I suspect you've seen this one before.
+Now a LinkedIn post that promises "guaranteed returns of 7% a year" and calls the fund "a risk-free way to put your cash to work". I suspect you've seen this one before. It **fails**, with several serious problems. Each one names your rule, quotes the exact words, and suggests a compliant rewrite, for example "aims to deliver returns of 7% a year, although this is not guaranteed."
 
-It **fails**, with several high-severity problems. Each one names your rule, quotes the exact words, and suggests a compliant rewrite. For example: "aims to deliver returns of 7% a year, although this is not guaranteed."
+*[Click a flag.]* If I click a problem, the draft jumps straight to it. The AI also noticed what's **missing**: the warning that capital is at risk, and the link to full disclosures. Those can be added word for word from your library.
 
-*[Click a flag.]* Click a problem and the draft jumps straight to it.
-
-It also spotted what's **missing**: the capital-at-risk warning and the link to full disclosures. Those can be added word for word from your library.
-
-*[Click Apply fixes, then Re-run.]* I'll apply the fixes and check it again.
-
-It **passes**. Your writer fixed it in seconds, **before** it ever reached a reviewer. That's the change in day-to-day experience: not a red light three days later, but a rewrite right now.
+*[Click Apply fixes, then Re-run.]* Let me apply the fixes and check it again. It **passes**. Your writer has fixed it in seconds, **before** it ever reached a reviewer. That's the real change for your team: instead of a red light three days later, they get a rewrite right now.
 
 #### Step 3 · The confidential client
 
-*[Click 04. Slow down here; this is the key moment.]*
+*[Click 04. Slow down; this is the key moment.]*
 
-This is the one that matters most to Compliance.
+Now the one that matters most to Compliance. This newsletter announces a new client win. It names a confidential client, Halvorsen Pension Trust, and quotes an embargoed return of 11.2 percent. Both of those are on your restricted list.
 
-This newsletter announces a new mandate. It names a confidential client, Halvorsen Pension Trust, and quotes an embargoed return of 11.2 percent. Both are restricted.
+Look at the very first step in the trace. **Before anything left your cloud**, your API covered up two things: the client's name and the unreleased figure. Now look at the next step, where the AI asks for the Workfront record. Your API removed two more pieces of information before answering: the client name and the unreleased performance. That's a second, separate safeguard enforcing the same rule.
 
-Look at the very first step. **Before anything left your cloud**, your API replaced two things: the client name and the unreleased figure.
+*[Click the "Model's view" tab.]* This tab is called **Model's view**, and it shows **exactly** what the AI received, word for word. Those black bars are your client and your figure. **The AI never saw them.** Your system matched them against your list, covered them up, and kept no way to reverse it. The original is still safe in the writer's own draft.
 
-Now look at the request for the Workfront record. Your API removed two more fields from it: the client name and the unreleased performance. That's a different mechanism, removing whole fields rather than words, enforcing the same rule.
+And yet the AI still caught the problem. It can see that a confidential client was mentioned without permission, without ever knowing who it was. Notice there's no one-click fix on these particular problems. The AI never saw the real words, so it can't safely rewrite them, and a person makes those edits. That's exactly how it should behave. Is that the level of control you'd need?
 
-*[Open Model's view.]* This is **exactly** what the model received, word for word. Those black bars are your client and your figure. **The model never saw them**, and it couldn't have.
-
-And it still caught the problem. It knows a confidential client was named without consent, without ever knowing who.
-
-Notice there's no one-click fix on these. The model never saw the original words, so it can't safely rewrite them. A person has to make that edit. That's exactly the behaviour you want.
-
-Is that the level of control you'd need?
-
-*[Pause for an answer. If there's a "but", note it and come back to it in Q&A.]*
+*[Pause for an answer. If you hear a "but", note it and come back to it in Q&A.]*
 
 #### Step 4 · Your side
 
 *[Switch to the Console tab.]*
 
-This is **your** view, from inside your boundary.
+This is **your** view, from inside your boundary. At the bottom is every check I've just run: the result, the AI model, **Amazon Bedrock** as the provider, how many items were covered up, and what each one cost. It updates every few seconds.
 
-At the bottom, every check I just ran: the result, the model, **Amazon Bedrock** as the provider, how many items were withheld, and what each one cost. It updates every few seconds.
+On the right is your restricted list, the one your Compliance team would own. Notice that even this page only shows the field names and **how many** restricted terms there are. Never the actual values.
 
-On the right is your restricted list, the one your Compliance team would own. Even this page shows only field names and **counts**. Never the actual values.
-
-*[Click "forge a record".]* Now, this is anyone on the internet trying to add a fake record to your audit log, without a key.
-
-**Blocked.** The boundary held.
-
-And this tile at the top: "Portal database access: **None**."
+*[Click "forge a record".]* Now, this button pretends to be anyone on the internet trying to add a fake record to your audit log, without a key. It's **blocked**. The boundary held. And the tile at the top says it plainly: "Portal database access: **None**."
 
 #### Step 5 · Choice, failover and cost
 
-*[Back to the portal. Run 02 again. Scroll down to Governance.]*
+*[Back to the portal. Run 02 again, then scroll down to Governance.]*
 
-Let's look at the governance panel for this check.
+Let's look at the governance panel for this check. It ran on Claude Sonnet, through **Amazon Bedrock**, and cost about **two and a half cents**. You can see how long each step took, and almost all of it is the AI thinking, not the trips to your API. And there's the audit number, the same one you just saw in your console.
 
-It ran on Claude Sonnet, through **Amazon Bedrock**, and cost about **two and a half cents**. You can see the time each step took: almost all of it is the AI model, not the trips to your API. And there's the audit number, the same one you just saw in your console.
+*[Switch to Haiku, then run.]* Now let me switch to a different AI model. There's no code change, I'm just picking another option. It found the same problems on this draft, for about **twelve times less**. That's a decision your business can make with real evidence.
 
-*[Switch to Haiku. Run.]* Now I'll switch to a different model. No code change, just a different choice.
+*[Switch back to Sonnet, turn on "Simulate primary outage", then run.]* Now let me take the main AI model offline, as if it were having an outage. Look at the routing section. The system tried Sonnet, it failed, and it **switched to the backup automatically**, still on Bedrock. Your work didn't stop, and the record shows **both** attempts.
 
-Same problems found on this draft, for about **twelve times less**. That's a decision your business can make with evidence, not on a vendor's word.
-
-*[Back to Sonnet. Turn on Simulate primary outage. Run.]* Now I'll take the main model offline, as if it were having an outage.
-
-Look at the routing section. The system tried Sonnet, it failed, and it **switched to the backup automatically**, still on Bedrock. Your work didn't stop, and the record shows **both** attempts.
-
-*[Turn the outage off. Open the console's AI spend by campaign.]*
-
-And for Finance: here's **AI spend by campaign**. Every check's cost is linked to its campaign inside your own database, so Finance can see it without anyone needing a Vercel login.
+*[Turn the outage off. Open "AI spend by campaign" in the console.]* And finally, for Finance: here's **AI spend by campaign**. The cost of every check is linked to its campaign inside your own database, so Finance can see it without anyone logging into Vercel.
 
 *[Switch back to the deck.]*
 
@@ -332,47 +224,33 @@ And for Finance: here's **AI spend by campaign**. Every check's cost is linked t
 
 ### Slide 11 · What you just saw
 
-Let's go back to what you told us at the start.
+Let's go back to what you told us at the start, and check it against what you've just seen.
 
-You said restricted data can't reach a model. You saw the black bars. **Check.**
+You said restricted data must never reach an AI model, and you saw the black bars. **Check.** You said Vercel must not touch your database, and you saw there's no database login and that unauthorised calls are blocked. **Check.** You said every check must be on your record, and you saw the audit number appear in your console. **Check.**
 
-You said Vercel can't touch your database. You saw there are no credentials, and that unauthorised calls are blocked. **Check.**
+You said no dependence on a single model, and you saw three models to choose from and an automatic switch when one failed. **Check.** You said cost must be visible by campaign, and you saw it in your own database. **Check.** And Marketing wanted writers to move faster, and you saw a draft go from fail to pass in two clicks. **Check.**
 
-You said every check must be on your record. You saw the audit number appear in your console. **Check.**
+Is there anything on your list that we haven't shown you today?
 
-You said no single-model dependency. You saw three models, and an automatic switch when one failed. **Check.**
-
-You said cost must be visible by campaign. You saw it, in your own database. **Check.**
-
-And writers went from fail to pass in two clicks, before review. **Check.**
-
-Is there anything on your list we haven't shown you?
-
-*[If yes, write it down: "Let's make that a goal for the pilot."]*
+*[If they name something, write it down and say: "Let's make that a goal for the pilot."]*
 
 ---
 
 ### Slide 12 · The economics
 
-I haven't shown you a return-on-investment number yet. Any number I brought would be a guess about your business.
+You'll notice I haven't shown you a return-on-investment figure yet. That's on purpose, because any number I brought would be a guess about your business. So let's work it out together, using **your** numbers.
 
-So let's use **yours**.
+*[Type in their numbers: drafts per month, percent sent back, hours lost per send-back, and hourly cost.]*
 
-*[Type in their numbers: drafts per month, percent sent back, hours lost per send-back, hourly cost.]*
+Here's how the calculator works. Take the number of drafts each month, multiply by the share that come back for predictable mistakes, and then by the share the pre-check would catch first. That gives the number of send-backs you avoid. Multiply that by the hours each one costs, and you have the time given back to your team, and what that time is worth. On the other side is the AI cost: the number of drafts, times how many checks a writer runs on each one, times the cost of a check.
 
-Here's how it works. Your drafts each month, times the share sent back for predictable problems, times the share the pre-check catches first, gives the send-backs you avoid. Multiply by the hours each one costs, and you get the time returned to your team, and its value.
+With the example numbers on the screen (400 drafts, 30 percent sent back, 60 percent of those caught first, and three hours at 85 dollars each), that works out to about **$18,000 a month** of time given back, against about **$20** of AI cost.
 
-On the other side is the AI cost: drafts, times how many checks a writer runs on each, times the cost per check.
+The one number here that's **measured**, rather than estimated, is the AI cost: about **two and a half cents** a check on Sonnet, and about **a fifth of a cent** on Haiku. The biggest unknown is how many problems the pre-check would catch first. I won't guess that. **That's exactly what the pilot is designed to measure.**
 
-With the example numbers on screen (400 drafts, 30 percent sent back, 60 percent caught, three hours at 85 dollars), that's about **$18,000 a month** of time back, against about **$20** of AI cost.
+We learned two other useful things along the way. **Cheaper isn't always faster**: Haiku was about twelve times cheaper, but no quicker, because it writes longer answers. And **the price per word doesn't tell you the price per task**: when we tried Google's Gemini Flash on the same draft, it cost about **twice** as much as Sonnet. That's why we measure the cost of every single check instead of estimating it.
 
-The one number here that's **measured**, not estimated, is the AI cost: about **two and a half cents** a check on Sonnet, and about **a fifth of a cent** on Haiku.
-
-The biggest unknown is how many problems the pre-check catches first. I won't guess that. **That's exactly what the pilot measures.**
-
-Two things we learned along the way. **Cheaper isn't always faster**: Haiku was twelve times cheaper but no quicker, because it writes longer answers. And **the price per word doesn't predict the price per task**: when we tried Google's Gemini Flash on the same draft, it cost about **twice** as much as Sonnet. That's why we measure the cost of every single check instead of estimating.
-
-We start on Sonnet, the stronger model, because in your world the costly mistake is missing something subtle, like an implied guarantee, not spending an extra two cents. If Haiku proves good enough in the pilot, switching is just a dropdown.
+We start with Sonnet, the stronger model, because in your world the expensive mistake is missing something subtle, like a guarantee that's only implied, not spending an extra two cents. If Haiku proves good enough in the pilot, switching is just a dropdown.
 
 *[Next slide]*
 
@@ -380,26 +258,17 @@ We start on Sonnet, the stronger model, because in your world the costly mistake
 
 ### Slide 13 · The pilot
 
-Here's what we propose.
+So here's what we're proposing. **Four weeks, one team, one channel.** We'd suggest starting with investor emails.
 
-**Four weeks. One team. One channel.** We'd suggest investor email.
+It runs in **shadow mode**. That means it works alongside your formal review, not instead of it. Writers can use the pre-check, and your reviewers carry on exactly as they do today. Nothing in your current process changes, so there's **no risk to your controls**. The trade-off is that during the pilot we **measure** the time savings rather than actually banking them. For a regulated firm, we think that's the right order: evidence first, then reliance.
 
-It runs in **shadow mode**, alongside your formal review, not instead of it. Writers can use the pre-check, and reviewers carry on exactly as they do today. Nothing in your current process changes, so there's **no risk to your control**.
+This is also where we move from the prototype into your real environment. We set up the four connection points in **your** AWS, connect to your own security and login systems, plug in your Bedrock account, and put single sign-on in front of the portal.
 
-The trade-off with shadow mode is that we **measure** the time savings rather than bank them during the pilot. For a regulated firm, we think that's the right order: evidence before reliance.
+We'd agree the success measures with you up front, so the decision at the end is based on evidence. We'd measure how many of your reviewers' send-backs the pre-check caught first; how many false alarms your writers are willing to accept; how long it takes to go from first draft to approval; the cost per approved piece; and **proof from the audit log that no restricted value ever reached the AI**.
 
-This is also where we move from prototype to your real environment. We set up the four connection points in **your** AWS, connect to your identity system, plug in your Bedrock account, and put single sign-on in front of the portal.
+From you, we'd need a pilot team, someone to own the API in AWS, someone in Compliance to own the rules, and three to six months of past review results, so we can measure against reality from day one. From us, you get the engineering, the AI layer and a weekly update on results.
 
-We agree success measures with you up front, so the decision at the end is based on evidence:
-how many reviewer send-backs it caught first,
-how many false alarms your writers will accept,
-time from first draft to approval,
-cost per approved piece,
-and **proof from the audit log that no restricted value reached the model**.
-
-From you, we need a pilot team, an owner for the API in AWS, a Compliance owner for the rules, and three to six months of past review results, so we can measure against reality from day one. From us: the engineering, the AI layer and a weekly update.
-
-There's one feature we've deliberately saved for later: a "send to formal review" step that waits for a reviewer's decision and records it. It's valuable, but adding it now would widen the pilot before the core is proven.
+There's one feature we've deliberately saved for later: a "send to formal review" step that waits for a reviewer's decision and records it. It's valuable, but adding it now would make the pilot bigger before we've proven the core.
 
 *[Next slide]*
 
@@ -407,17 +276,13 @@ There's one feature we've deliberately saved for later: a "send to formal review
 
 ### Slide 14 · Next steps
 
-Here's a plan to a decision in four weeks, with owners on both sides.
+Here's a plan to get to a decision in four weeks, with owners on both sides.
 
-**This week**, you confirm the channel, the team and the owners. We send the API design and the security architecture, so your Risk team can start reviewing.
+**This week**, you confirm the channel, the team and the owners, and we send over the API design and our security architecture, so your Risk team can start reviewing straight away. **In week one**, we hold the security review together, agree the success measures and record where you're starting from. At the same time, we set everything up in your AWS.
 
-**In week one**, we hold the security review with your Risk team, agree the success measures and record the starting point. In parallel, we set up in your AWS.
+**In weeks two and three**, the pilot runs in shadow mode, and every week we show you what it caught, what it got wrong, and what it cost. **In week four**, we review the results against what we agreed, and decide together whether to roll it out to more channels.
 
-**In weeks two and three**, the pilot runs in shadow mode. Every week, we show you what it caught, what it got wrong, and what it cost.
-
-**In week four**, we review the results against what we agreed, and decide together: go or no-go for rolling out to more channels.
-
-It can be this short because the hardest questions, about data, control and the record, were answered **live, today**. What the pilot proves is how it performs on **your** content, with **your** reviewers, in **your** environment.
+The reason this plan can be so short is that the hardest questions, about data, control and the record, have already been answered, live, in this room. What the pilot proves is how it performs on **your** content, with **your** reviewers, in **your** environment.
 
 *[Next slide]*
 
@@ -425,14 +290,10 @@ It can be this short because the hardest questions, about data, control and the 
 
 ### Slide 15 · The ask
 
-So here's our ask: **a four-week pilot**, on one channel, in shadow mode, in your AWS.
+So here's our ask: **a four-week pilot**, on one channel, in shadow mode, running in your AWS.
 
-**You get** faster approvals, consistent checks, a cost for every piece of content by campaign, and Bedrock with automatic failover.
+**You get** faster approvals, consistent checks, a clear cost for every piece of content by campaign, and Bedrock with automatic backup. **You keep** your data, your restricted list, your audit record and your AWS spend, and Vercel can't reach your database even if it wanted to. **You risk** nothing in your current process, because the pilot runs alongside your reviewers, not instead of them.
 
-**You keep** your data, your restricted list, your record and your AWS spend. Nothing moves, and Vercel can't reach your database even if it tried.
+So let me ask you directly: **what would you need to see to say yes to starting this week?**
 
-**You risk** nothing in your current process, because it runs alongside your reviewers, not instead of them.
-
-**What would you need to see to say yes to starting this week?**
-
-*[Stop talking. Wait for an answer. Repeat back what they said, agree an owner, and set a date before you leave.]*
+*[Stop talking and wait for an answer. Then repeat back what they said, agree who owns the next step, and set a date before you leave the room.]*
