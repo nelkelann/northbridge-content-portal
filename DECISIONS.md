@@ -79,3 +79,14 @@ also marked inline with `DECISION:` comments.
 - Vercel's default Standard Protection stays on: preview deployments require
   Vercel login, while the production aliases are public, which is what the
   brief needs.
+
+## 10. DB setup via a Node script, not psql
+- Neon requires SNI-capable libpq and (pooled) channel binding; older local
+  psql builds fail on both. `apps/northbridge-api/scripts/apply-db.mjs` uses
+  Neon's WebSocket `Pool` (multi-statement capable) so setup needs only Node.
+  Verified idempotent by running it twice.
+- The Neon Marketplace integration also injected extra env vars into
+  `northbridge-api` (AWS_*, NEON_AUTH_*, NEON_AI_GATEWAY_*, etc.). They are
+  unused by this code and left as provisioned. Worth pruning in a real project.
+- Bearer token rotated once during setup so a local, gitignored copy exists
+  for direct curl verification of the API layer.
