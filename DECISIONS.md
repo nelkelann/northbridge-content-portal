@@ -63,3 +63,19 @@ also marked inline with `DECISION:` comments.
 ## 8. Audit write failure does not hide the result (demo choice)
 - If the audit POST fails the user still sees the result, with a red audit
   error in the Governance panel. Production should likely fail closed.
+
+## 9. Two Vercel projects, CLI deploys (Git integration pending)
+- `northbridge-portal` (root `apps/portal`) and `northbridge-api` (root
+  `apps/northbridge-api`) created via the Vercel API with explicit root
+  directories, linked locally with `.vercel/repo.json`.
+- Connecting the GitHub repo for push-to-deploy needs a GitHub login
+  connection on the Vercel account (owner action). Until then, deploys run
+  from the CLI. The repo is still the source of truth.
+- Neon is connected only to `northbridge-api`. The portal project has no
+  database credentials at all, which is the boundary rule enforced by config,
+  not just by convention.
+- Shared bearer token generated with `openssl rand -hex 32`, stored as a
+  Sensitive env var on both projects (not readable back from the dashboard).
+- Vercel's default Standard Protection stays on: preview deployments require
+  Vercel login, while the production aliases are public, which is what the
+  brief needs.
