@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MODEL_IDS } from "./models";
 
 // The structured output contract. The UI renders exactly this shape.
 export const flagSchema = z.object({
@@ -27,4 +28,9 @@ export const requestSchema = z.object({
   // DECISION: cap draft size. This is a public, unauthenticated demo that spends
   // real tokens; a cap bounds cost per call and keeps prompt-stuffing in check.
   draft: z.string().trim().min(20, "Draft is too short").max(4000, "Draft is limited to 4,000 characters"),
+  model: z.enum(MODEL_IDS).optional(),
+  routeViaBedrock: z.boolean().default(true),
+  simulateOutage: z.boolean().default(false),
 });
+
+export type PrecheckOptions = Pick<z.infer<typeof requestSchema>, "model" | "routeViaBedrock" | "simulateOutage">;

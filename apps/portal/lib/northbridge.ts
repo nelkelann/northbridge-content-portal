@@ -3,7 +3,8 @@ import "server-only";
 // Server-only client for the Northbridge API layer. The browser never sees the
 // API URL or token: it talks to the portal, the portal talks to the API.
 
-export type Redaction = { scope: "field" | "term"; target: string; classification: string; reason: string };
+import type { Redaction } from "./events";
+export type { Redaction };
 
 function config() {
   const baseUrl = process.env.NORTHBRIDGE_API_URL;
